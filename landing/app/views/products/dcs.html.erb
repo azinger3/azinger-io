@@ -1,0 +1,54 @@
+<% content_for :title, "Automotive Inventory Syndication | Product Insights | azinger.io" %>
+<main class="insights">
+  <div class="insights-inner">
+    <nav class="portfolio-nav" aria-label="Breadcrumb">
+      <%= link_to "azinger.io", root_path, class: "brand-link" %>
+      <span aria-hidden="true">/</span>
+      <%= link_to "Products", products_path %>
+      <span aria-hidden="true">/</span>
+      <span>Insights</span>
+    </nav>
+
+    <header class="insights-heading">
+      <p class="eyebrow">Product Insights <span aria-hidden="true">/</span> 2006–2010</p>
+      <h1>Automotive inventory syndication &amp; dealer onboarding.</h1>
+      <p>Connecting dealership inventory data to classified portals and dealer websites.</p>
+    </header>
+
+    <div class="insights-meta">
+      <div><span>Domain</span><p>B2B automotive SaaS · Data pipelines · Inventory syndication · Customer operations</p></div>
+      <div><span>Tools &amp; technology observed and operated</span><p>SQL Server · .NET 3.5 · Windows Forms · DevExpress · WatiN · ClickOnce · CSV / FTP</p></div>
+      <div><span>My role</span><p>Customer service representative, data specialist &amp; technical product collaborator</p></div>
+    </div>
+
+    <section class="insight-grid" aria-label="Product insights">
+      <article class="insight-card insight-card-problem">
+        <div class="card-top"><h2>The problem</h2><span aria-hidden="true">🧩</span></div>
+        <p>Automotive classified platforms and dealer website providers relied on continuous inventory feeds from hundreds of independent dealerships. Each dealer management system exported vehicle data differently, from bespoke CSV layouts to scheduled FTP drops.</p>
+        <p>Onboarding dealers, mapping fields, and diagnosing failed feeds created operational friction and frequent syndication errors.</p>
+      </article>
+
+      <article class="insight-card insight-card-wide">
+        <div class="card-top"><h2>The solution &amp; my contribution</h2><span aria-hidden="true">🏗️</span></div>
+        <p>The engineering team built the core platform. I worked on the front lines of dealer onboarding and data operations, taking customer calls, working with sales staff, and using internal tools. I brought practical feedback from customer support to product development.</p>
+      </article>
+
+      <article class="insight-card">
+        <div class="card-top"><h2>Dealer onboarding &amp; data operations</h2><span aria-hidden="true">🚗</span></div>
+        <p>I managed high-volume CSV and FTP inventory imports and exports, mapping inconsistent dealership feeds into standardized schemas so vehicle listings syndicated accurately to classified portals and dealer websites.</p>
+      </article>
+
+      <article class="insight-card">
+        <div class="card-top"><h2>Internal tooling &amp; QA feedback</h2><span aria-hidden="true">🔧</span></div>
+        <p>I used custom Windows Forms applications built on .NET 3.5 and DevExpress and distributed via ClickOnce to troubleshoot feed failures and manage dealer accounts. I reported reproducible bugs and proposed enhancements to developers based on support bottlenecks.</p>
+      </article>
+
+      <article class="insight-card">
+        <div class="card-top"><h2>Source code &amp; architecture</h2><span aria-hidden="true">🔍</span></div>
+        <p>I explored the internal .NET codebase and WatiN web-automation scripts to understand how UI behavior, web scraping and testing, and SQL Server backend processes interacted. This helped me diagnose data issues beyond standard tier-one support.</p>
+      </article>
+    </section>
+
+    <%= link_to "← Back to Products", products_path, class: "back-link" %>
+  </div>
+</main>

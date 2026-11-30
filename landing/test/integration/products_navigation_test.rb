@@ -2,7 +2,7 @@ require "test_helper"
 
 class ProductsNavigationTest < ActionDispatch::IntegrationTest
   test "shared navigation links to home and social profiles on every page" do
-    [ root_path, products_path, it_asset_lifecycle_path ].each do |path|
+    [ root_path, products_path, taps_path, dcs_path ].each do |path|
       get path
       assert_response :success
       assert_select "nav[aria-label=?]", "Main navigation" do
@@ -24,11 +24,16 @@ class ProductsNavigationTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h1", "Products."
     assert_select ".product-grid li", 10
-    assert_select ".product-grid a[href=?]", it_asset_lifecycle_path, 1
-    assert_select ".product-grid a", 1
+    assert_select ".product-grid a[href=?]", "/products/taps", 1
+    assert_select ".product-grid li:nth-child(2) a[href=?]", "/products/dcs" do
+      assert_select ".product-label", "Automotive advertising"
+    end
+    assert_select ".product-grid a", 2
+    assert_select ".product-grid a .product-status", text: "Explore", count: 2
 
-    get it_asset_lifecycle_path
+    get taps_path
     assert_response :success
+    assert_select "nav[aria-label=?] span:last-child", "Breadcrumb", "Insights"
     assert_select "h1", /Internal IT fulfillment/
     assert_select ".insight-card h2", "The problem"
     assert_select ".insight-card h2", "The solution"
@@ -38,5 +43,28 @@ class ProductsNavigationTest < ActionDispatch::IntegrationTest
       assert_select "p", /DoD GDisk wiping in our onsite lab/
     end
     assert_select "a[href=?]", products_path, text: /Back to Products/
+  end
+
+  test "visitors can explore automotive inventory syndication and return to products" do
+    get dcs_path
+    assert_response :success
+    assert_select "nav[aria-label=?] span:last-child", "Breadcrumb", "Insights"
+    assert_select "h1", /Automotive inventory syndication/
+    assert_select ".insights-heading .eyebrow", /2006–2010/
+    assert_select ".insights-meta", /Customer service representative, data specialist/
+    assert_select ".insight-card h2", "The problem"
+    assert_select ".insight-card h2", "The solution & my contribution"
+    assert_select ".insight-card h2", "Dealer onboarding & data operations"
+    assert_select ".insight-card h2", "Internal tooling & QA feedback"
+    assert_select ".insight-card h2", "Source code & architecture"
+    assert_select "a[href=?]", products_path, text: /Back to Products/
+  end
+
+  test "old product URLs are no longer available" do
+    get "/products/it-asset-lifecycle"
+    assert_response :not_found
+
+    get "/products/automotive-inventory-syndication"
+    assert_response :not_found
   end
 end

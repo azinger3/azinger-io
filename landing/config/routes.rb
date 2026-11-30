@@ -13,5 +13,6 @@ Rails.application.routes.draw do
   # root "posts#index"
   root "home#index"
   get "products", to: "products#index"
-  get "products/it-asset-lifecycle", to: "products#it_asset_lifecycle", as: :it_asset_lifecycle
+  get "products/taps", to: "products#taps", as: :taps
+  get "products/dcs", to: "products#dcs", as: :dcs
 end

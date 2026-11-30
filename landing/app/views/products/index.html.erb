@@ -15,10 +15,17 @@
 
     <ul class="product-grid" aria-label="Industries and product experience">
       <li>
-        <%= link_to it_asset_lifecycle_path, class: "product-tile product-tile-link" do %>
+        <%= link_to taps_path, class: "product-tile product-tile-link" do %>
           <span class="product-emoji" aria-hidden="true">💻</span>
           <span class="product-label">IT assets &amp; fulfillment</span>
-          <span class="product-status">Explore insight <span aria-hidden="true">↗</span></span>
+          <span class="product-status">Explore</span>
+        <% end %>
+      </li>
+      <li>
+        <%= link_to dcs_path, class: "product-tile product-tile-link" do %>
+          <span class="product-emoji" aria-hidden="true">🚗</span>
+          <span class="product-label">Automotive advertising</span>
+          <span class="product-status">Explore</span>
         <% end %>
       </li>
       <% [
@@ -29,8 +36,7 @@
         [ "👗", "Fashion ecommerce" ],
         [ "📦", "Fulfillment & supply chain" ],
         [ "💳", "Financial services" ],
-        [ "🌾", "Agriculture" ],
-        [ "🚗", "Automotive advertising" ]
+        [ "🌾", "Agriculture" ]
       ].each do |emoji, label| %>
         <li>
           <div class="product-tile">
