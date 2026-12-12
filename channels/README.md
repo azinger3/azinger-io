@@ -3,14 +3,14 @@
 ## Local preview
 
 This is a **localhost-only development preview**, not a production-ready
-service. It includes a sample watcher library, channel visibility settings,
-an installable-app shell, and device-lock instructions. Sample videos are
-illustrations and cannot be played. Settings are shared by the local preview
-household and persist in the development database.
+service. It includes a watcher library, video platform channel imports, channel
+visibility settings, an installable-app shell, and device-lock instructions.
+Sample videos are illustrations and cannot be played. Settings are shared by
+the local preview household and persist in the development database.
 
-Passkey authentication, invitations, recovery, the YouTube API explorer and
-sync, quota tracking, live content, and multi-household support are **not
-implemented**. The admin page is a placeholder, not a protected admin console.
+Passkey authentication, invitations, recovery, automated background sync,
+and multi-household support are **not implemented**. Admin tools are restricted
+to the local preview user, not secured by a real login.
 The preview routes return 404 outside development/test and reject non-loopback
 clients and non-local hostnames. Do not deploy or expose this preview.
 The iframe sandbox and device pinning are not guarantees of kid safety.
@@ -26,7 +26,49 @@ bin/rails server -b 127.0.0.1 -p 3003
 
 Open <http://localhost:3003/channels>. If port 3003 is occupied, choose a
 different port. The seed is idempotent and only creates sample data in
-development. No YouTube API key is currently read or required.
+development.
+
+## Video platform imports
+
+Put `VIDEO_PLATFORM_API_KEY=your-key-here` in the private
+`~/azinger.io/channels/secrets/keyvault.env` file (or provide the environment variable).
+`CHANNELS_DATA_ROOT` changes the parent data root; `CHANNELS_SECRETS_DIR`
+overrides the secrets directory directly.
+The app reads the file on each request; an environment variable takes
+precedence. The key stays server-side. Restrict it to YouTube Data API v3 in
+Google Cloud and do not commit it. The file accepts a literal key, optionally
+single- or double-quoted; it does not evaluate variables or shell commands.
+The existing `YOUTUBE_API_KEY` name is also supported for compatibility; the
+new name takes precedence when both are set in the same location.
+
+Set `VIDEO_PLATFORM_API_BASE_URL=https://www.googleapis.com/youtube/v3` in
+`~/azinger.io/channels/config/appconfig.env`, or provide it as an environment
+variable. The URL must use HTTPS and cannot include credentials, a query, or a
+fragment. The server sends the API key to this configured address, so only
+use a trusted endpoint. `CHANNELS_DATA_ROOT` also changes this config file's
+parent directory.
+
+The current integration still uses YouTube's API format, player, thumbnails,
+and Shorts behavior. Changing the base URL alone does not add support for a
+different provider.
+
+In Settings, enter a channel's `@handle` to import its latest 50 uploads.
+The admin page includes a request collection with editable Braves examples for
+channel details, playlist uploads, video details, and channel-scoped search.
+Select a request and send it without entering data; the public example video
+may eventually become unavailable. Recent requests can be inspected or replayed,
+and imported channels can be manually resynced.
+A successful `channels.list` response with `part=snippet,contentDetails`
+can import its first channel. Other response types are inspection-only.
+There is no automatic polling yet.
+
+Short embeddable videos are checked through YouTube's public `/shorts/` endpoint;
+if that check fails or YouTube blocks it, the import fails without changing the
+library. Non-embeddable videos are hidden. The request history retains the
+latest 200 responses in the private database; quota counts are tracked
+separately by Pacific day. The displayed limits are local estimates based on
+the default Google quotas and do not include requests made outside this app.
+Failed or timed-out calls count conservatively against the local estimate.
 
 ## Brand assets
 
@@ -50,10 +92,10 @@ Runtime data and deployment configuration are private and live under
 - `db/`: SQLite databases, including a separate disposable test database.
 - `files/`: Active Storage uploads; tests use `files/test/` and clear it.
 - `log/`: Rails logs.
-- `secrets/`: `master.key` and `credentials.yml.enc`; back both up privately.
+- `secrets/`: `keyvault.env`, `master.key`, and `credentials.yml.enc`; back them up privately.
 - `iac/`: the private Docker Compose configuration and generated Kamal
   templates. The Kamal templates need configuration before use.
-- `config/`: reserved for private configuration.
+- `config/`: `appconfig.env` for non-secret application settings.
 
 With Docker Desktop running, use these scripts from the repository root:
 

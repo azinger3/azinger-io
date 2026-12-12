@@ -43,7 +43,7 @@ export default class extends Controller {
       this.frameTarget.append(iframe)
     } else {
       const message = document.createElement("p")
-      message.textContent = "This is a sample video. Real videos will appear here when a YouTube feed is connected."
+      message.textContent = "This is a sample video. Real videos will appear here when a video platform feed is connected."
       this.frameTarget.append(message)
     }
 

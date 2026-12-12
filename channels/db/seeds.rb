@@ -11,7 +11,7 @@ if Rails.env.development?
     [ "demo-science", "Curious Lab", "@curiouslab", "A little bit of science magic", "Experiments you can do at home" ],
     [ "demo-stories", "Storytime Studio", "@storystudio", "A story in sixty seconds", "The adventures of a little cloud" ]
   ].each_with_index do |(id, title, handle, short_title, episode_title), index|
-    channel = Channel.find_or_create_by!(youtube_channel_id: id) do |record|
+    channel = Channel.find_or_create_by!(video_platform_channel_id: id) do |record|
       record.title = title
       record.handle = handle
     end

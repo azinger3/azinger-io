@@ -22,7 +22,7 @@
         <% end %>
         <% @channels.each do |channel| %>
           <%= link_to channels_path(channel: channel.id), class: "channel-item #{'selected' if @selected_channel == channel}" do %>
-            <span class="channel-avatar color-<%= channel.id % 5 %>"><%= channel.title.first %></span><span><%= channel.title %></span>
+            <span class="channel-avatar color-<%= channel.id % 5 %>"><% if channel_avatar_url(channel) %><%= image_tag channel_avatar_url(channel), alt: "", loading: "lazy", referrerpolicy: "no-referrer" %><% else %><%= channel.title.first %><% end %></span><span><%= channel.title %></span>
           <% end %>
         <% end %>
       </div>
@@ -46,9 +46,9 @@
     <footer>Made for little moments of wonder <span>✦</span></footer>
   </main>
 
-  <dialog class="player-dialog" data-player-target="dialog" data-action="click->player#backdrop keydown.esc->player#close">
+  <dialog class="player-dialog" aria-labelledby="player-title" data-player-target="dialog" data-action="click->player#backdrop keydown.esc->player#close">
     <div class="player-panel">
-      <div class="player-header"><div><p class="eyebrow muted">NOW WATCHING</p><h2 data-player-target="title"></h2><p data-player-target="channel"></p></div><button class="close-button" type="button" data-action="player#close" aria-label="Close player">×</button></div>
+      <div class="player-header"><button class="close-button" type="button" data-action="player#close" aria-label="Close player">×</button><div><p class="eyebrow muted">NOW WATCHING</p><h2 id="player-title" data-player-target="title"></h2><p data-player-target="channel"></p></div></div>
       <div class="player-frame" data-player-target="frame"></div>
       <button class="drawer-handle" type="button" data-action="click->player#toggleSuggestions touchstart->player#touchStart touchend->player#touchEnd" aria-expanded="false" data-player-target="handle"><span></span> More to watch</button>
       <div class="suggestions" data-player-target="suggestions" hidden></div>

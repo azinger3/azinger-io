@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_020000) do
   create_table "api_request_logs", force: :cascade do |t|
     t.integer "triggered_by_user_id"
     t.string "endpoint", null: false
@@ -27,7 +27,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_000000) do
   end
 
   create_table "channels", force: :cascade do |t|
-    t.string "youtube_channel_id", null: false
+    t.string "video_platform_channel_id", null: false
     t.string "uploads_playlist_id"
     t.string "title", null: false
     t.string "handle"
@@ -35,7 +35,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_000000) do
     t.datetime "last_synced_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["youtube_channel_id"], name: "index_channels_on_youtube_channel_id", unique: true
+    t.index ["video_platform_channel_id"], name: "index_channels_on_video_platform_channel_id", unique: true
   end
 
   create_table "credentials", force: :cascade do |t|
@@ -88,9 +88,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_000000) do
     t.index ["webauthn_id"], name: "index_users_on_webauthn_id", unique: true
   end
 
+  create_table "video_platform_quota_days", force: :cascade do |t|
+    t.date "day", null: false
+    t.integer "units", default: 0, null: false
+    t.integer "searches", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["day"], name: "index_video_platform_quota_days_on_day", unique: true
+  end
+
   create_table "videos", force: :cascade do |t|
     t.integer "channel_id", null: false
-    t.string "youtube_video_id"
+    t.string "video_platform_video_id"
     t.string "title", null: false
     t.string "thumbnail_url"
     t.integer "duration_seconds"
@@ -101,7 +110,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_000000) do
     t.datetime "updated_at", null: false
     t.index ["channel_id"], name: "index_videos_on_channel_id"
     t.index ["is_short"], name: "index_videos_on_is_short"
-    t.index ["youtube_video_id"], name: "index_videos_on_youtube_video_id", unique: true
+    t.index ["video_platform_video_id"], name: "index_videos_on_video_platform_video_id", unique: true
   end
 
   add_foreign_key "api_request_logs", "users", column: "triggered_by_user_id"

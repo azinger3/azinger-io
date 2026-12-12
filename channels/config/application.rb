@@ -14,6 +14,8 @@ module Channels
     secrets_dir = ENV.fetch("CHANNELS_SECRETS_DIR", File.join(data_root, "secrets"))
     config.credentials.content_path = File.join(secrets_dir, "credentials.yml.enc")
     config.credentials.key_path = File.join(secrets_dir, "master.key")
+    config.x.keyvault_path = File.join(secrets_dir, "keyvault.env")
+    config.x.appconfig_path = File.join(data_root, "config", "appconfig.env")
     config.paths["log"] = File.join(ENV.fetch("CHANNELS_LOG_DIR", File.join(data_root, "log")), "#{Rails.env}.log")
 
     # Please, add to the `ignore` list any other `lib` subdirectories that do

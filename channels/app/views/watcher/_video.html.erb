@@ -1,6 +1,6 @@
 <button type="button" class="video-card <%= video.is_short? ? "short-card" : "episode-card" %>"
         data-action="click->player#open"
-        data-player-id-param="<%= video.youtube_video_id %>"
+        data-player-id-param="<%= video.video_platform_video_id %>"
         data-player-title-param="<%= video.title %>"
         data-player-channel-param="<%= video.channel.title %>"
         data-player-format-param="<%= video.is_short? ? "short" : "episode" %>">
@@ -16,5 +16,5 @@
     <% end %>
   </span>
   <span class="video-title"><%= video.title %></span>
-  <span class="video-channel"><%= video.channel.title %><% if video.youtube_video_id.blank? %> <span aria-hidden="true">·</span> Sample<% end %></span>
+  <span class="video-channel"><%= video.channel.title %><% if video.video_platform_video_id.blank? %> <span aria-hidden="true">·</span> Sample<% end %></span>
 </button>

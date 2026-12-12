@@ -38,6 +38,22 @@ class InfrastructureConfigurationTest < ActiveSupport::TestCase
     %w[CHANNELS_DB_DIR CHANNELS_FILES_DIR].each { |key| ENV[key] = previous[key] }
   end
 
+  test "keyvault follows the data root or secrets directory override" do
+    Dir.mktmpdir do |log_dir|
+      env = { "RAILS_ENV" => "test", "CHANNELS_DATA_ROOT" => "/tmp/channels-data",
+              "CHANNELS_SECRETS_DIR" => nil, "CHANNELS_LOG_DIR" => log_dir }
+      code = "puts Rails.configuration.x.keyvault_path; puts Rails.configuration.x.appconfig_path"
+      stdout, stderr, status = Open3.capture3(env, RbConfig.ruby, Rails.root.join("bin/rails").to_s, "runner", code)
+      assert status.success?, stderr
+      assert_equal [ "/tmp/channels-data/secrets/keyvault.env", "/tmp/channels-data/config/appconfig.env" ], stdout.lines.map(&:strip)
+
+      env["CHANNELS_SECRETS_DIR"] = "/tmp/channels-secrets"
+      stdout, stderr, status = Open3.capture3(env, RbConfig.ruby, Rails.root.join("bin/rails").to_s, "runner", code)
+      assert status.success?, stderr
+      assert_equal [ "/tmp/channels-secrets/keyvault.env", "/tmp/channels-data/config/appconfig.env" ], stdout.lines.map(&:strip)
+    end
+  end
+
   test "production logs to stdout and the configured log file" do
     Dir.mktmpdir do |log_dir|
       env = {

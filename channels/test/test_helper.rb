@@ -1,4 +1,5 @@
 ENV["RAILS_ENV"] ||= "test"
+ENV["VIDEO_PLATFORM_API_BASE_URL"] = "https://video-platform.example/api/v3"
 require_relative "../config/environment"
 require "rails/test_help"
 

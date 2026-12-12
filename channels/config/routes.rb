@@ -9,7 +9,11 @@ Rails.application.routes.draw do
     root "watcher#index", as: :channels
     get "settings", to: "watcher#settings", as: :channels_settings
     patch "settings", to: "watcher#update_settings"
+    post "settings/channels", to: "watcher#add_channel", as: :channels_add_channel
     get "admin", to: "watcher#admin", as: :channels_admin
+    post "admin/request", to: "watcher#video_platform_request", as: :channels_video_platform_request
+    post "admin/request/:id/import", to: "watcher#import_request", as: :channels_import_request
+    post "admin/channels/:id/sync", to: "watcher#sync_channel", as: :channels_sync_channel
     get "manifest.json", to: "preview_pwa#manifest", as: :channels_manifest
     get "service-worker.js", to: "preview_pwa#service_worker", as: :channels_service_worker
   end
