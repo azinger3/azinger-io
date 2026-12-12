@@ -80,7 +80,11 @@
     <% if @cached_channels.empty? %><p>No channels have been imported yet.</p><% end %>
   </section>
   <section class="settings-card">
-    <div class="card-heading"><span class="card-icon lavender">◉</span><div><h2>Household &amp; access</h2><p>Not connected</p></div></div>
-    <p>Passkeys, invitations, recovery, and user management are not implemented. This preview is restricted to localhost in development and must not be used as a production service.</p>
+    <div class="card-heading"><span class="card-icon lavender">◉</span><div><h2>Household &amp; access</h2><p>Invite a watcher to register with a passkey.</p></div></div>
+    <% @invitees.each do |invitee| %>
+      <div class="history-row"><span><%= invitee.display_name %></span><%= button_to "Create invitation", channels_invitations_path(user_id: invitee.id), class: "outline-button", form: { data: { turbo: false } } %></div>
+    <% end %>
+    <% if @invitees.empty? %><p>No unregistered watcher accounts.</p><% end %>
+    <p>Invitations expire after 24 hours. Recovery and production security are not implemented.</p>
   </section>
 </main>

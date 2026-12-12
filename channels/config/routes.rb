@@ -7,6 +7,14 @@ Rails.application.routes.draw do
 
   scope "/channels" do
     root "watcher#index", as: :channels
+    get "login", to: "passkeys#login", as: :channels_login
+    delete "logout", to: "passkeys#logout", as: :channels_logout
+    get "register", to: "passkeys#register", as: :channels_register
+    post "passkeys/registration/options", to: "passkeys#registration_options", as: :channels_registration_options
+    post "passkeys/registration", to: "passkeys#create_registration", as: :channels_registration
+    post "passkeys/login/options", to: "passkeys#login_options", as: :channels_login_options
+    post "passkeys/login", to: "passkeys#create_login", as: :channels_passkey_login
+    post "admin/invitations", to: "invitations#create", as: :channels_invitations
     get "settings", to: "watcher#settings", as: :channels_settings
     patch "settings", to: "watcher#update_settings"
     post "settings/channels", to: "watcher#add_channel", as: :channels_add_channel

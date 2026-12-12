@@ -1,0 +1,12 @@
+<% content_for :title, "Create a passkey — Channels" %>
+<% content_for :head do %><meta name="referrer" content="no-referrer"><% end %>
+<main class="page narrow auth-page" data-controller="passkey"
+  data-passkey-options-url-value="<%= channels_registration_options_path %>"
+  data-passkey-verify-url-value="<%= channels_registration_path %>">
+  <%= image_tag "/channels-assets/mark.svg", alt: "", width: 52, height: 52 %>
+  <p class="eyebrow">LOCAL PREVIEW</p>
+  <h1>Join Channels<span class="accent">.</span></h1>
+  <p class="subheading">Create a passkey to join your household. Your invitation works once and expires after 24 hours.</p>
+  <p class="alert" role="alert" data-passkey-target="error" hidden></p>
+  <button type="button" class="primary-button" data-action="passkey#register" data-passkey-target="button">Create passkey</button>
+</main>

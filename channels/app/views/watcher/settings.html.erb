@@ -41,7 +41,7 @@
     <p class="disclaimer">Device controls help limit navigation but are not a substitute for supervision.</p>
   </section>
   <section class="settings-card compact">
-    <div><h2>Local preview</h2><p>This library can include sample and imported channels. Passkeys and household accounts are not set up yet.</p></div>
-    <%= link_to "Admin preview ↗", channels_admin_path, class: "outline-button" %>
+    <div><h2>Local preview</h2><p>Signed in as <%= @user.display_name %>. This library can include sample and imported channels.</p></div>
+    <%= link_to "Admin console ↗", channels_admin_path, class: "outline-button" %>
   </section>
 </main>

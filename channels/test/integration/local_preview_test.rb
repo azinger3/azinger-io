@@ -4,11 +4,12 @@ require "tmpdir"
 class LocalPreviewTest < ActionDispatch::IntegrationTest
   setup do
     host! "localhost"
-    @user = User.create!(email: "preview@example.invalid", display_name: "Preview household", admin: true)
+    @user = User.create!(email: "testparentuser@example.invalid", display_name: "testparentuser", admin: true)
     @channel = Channel.create!(video_platform_channel_id: "demo-test", title: "Test channel")
     @subscription = UserChannel.create!(user: @user, channel: @channel)
     Video.create!(channel: @channel, title: "A sample episode", is_short: false)
     Video.create!(channel: @channel, title: "A sample short", is_short: true)
+    register_passkey(@user)
   end
 
   test "watcher shows subscribed videos and filters by channel" do
@@ -16,10 +17,27 @@ class LocalPreviewTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h1", /Good to see you/
     assert_select ".video-card", count: 2
+    assert_select '[data-controller="player"][data-player-base-url-value="https://player.example/embed"]'
     assert_select 'dialog.player-dialog[aria-labelledby="player-title"] .player-header > button:first-child[aria-label="Close player"]'
     get channels_path(channel: @channel.id)
     assert_response :success
     assert_select ".video-card", count: 2
+  end
+
+  test "watcher reports a missing player URL without hiding the library" do
+    previous_url = ENV.delete("VIDEO_PLATFORM_PLAYER_BASE_URL")
+    previous_path = Rails.configuration.x.appconfig_path
+    Dir.mktmpdir do |root|
+      Rails.configuration.x.appconfig_path = File.join(root, "appconfig.env")
+      get channels_path
+      assert_response :success
+      assert_select '[role="alert"]', /VIDEO_PLATFORM_PLAYER_BASE_URL is missing/
+      assert_select '[data-controller="player"]:not([data-player-base-url-value])'
+      assert_select ".video-card", count: 2
+    end
+  ensure
+    ENV["VIDEO_PLATFORM_PLAYER_BASE_URL"] = previous_url
+    Rails.configuration.x.appconfig_path = previous_path
   end
 
   test "settings persist the whitelist including an empty selection" do
@@ -40,10 +58,10 @@ class LocalPreviewTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
-  test "admin preview is explicit about missing authentication" do
+  test "admin preview shows access management" do
     get channels_admin_path
     assert_response :success
-    assert_select "p", /Passkeys, invitations, recovery/
+    assert_select "h2", /Household & access/
     assert_select 'form[data-video-platform-form-base-url-value="https://video-platform.example/api/v3"]'
   end
 

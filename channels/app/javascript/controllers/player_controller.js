@@ -2,10 +2,12 @@ import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
   static targets = ["dialog", "title", "channel", "frame", "handle", "suggestions"]
+  static values = { baseUrl: String }
 
   connect() {
+    this.playerOrigin = this.hasBaseUrlValue ? new URL(this.baseUrlValue).origin : null
     this.onMessage = (event) => {
-      if (event.origin !== "https://www.youtube-nocookie.com" || event.source !== this.frameTarget.querySelector("iframe")?.contentWindow) return
+      if (event.origin !== this.playerOrigin || event.source !== this.frameTarget.querySelector("iframe")?.contentWindow) return
       let data
       try { data = JSON.parse(event.data) } catch { return }
       if (data.event === "onStateChange" && data.info === 0) this.showSuggestions()
@@ -29,21 +31,23 @@ export default class extends Controller {
     this.suggestionsTarget.hidden = true
     this.handleTarget.setAttribute("aria-expanded", "false")
 
-    if (typeof id === "string" && /^[A-Za-z0-9_-]{11}$/.test(id)) {
+    if (typeof id === "string" && /^[A-Za-z0-9_-]{11}$/.test(id) && this.playerOrigin) {
       const iframe = document.createElement("iframe")
-      iframe.src = `https://www.youtube-nocookie.com/embed/${id}?rel=0&playsinline=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`
+      iframe.src = `${this.baseUrlValue}/${id}?autoplay=1&rel=0&playsinline=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`
       iframe.title = title
       iframe.setAttribute("sandbox", "allow-scripts allow-same-origin allow-presentation")
-      iframe.setAttribute("allow", "encrypted-media; picture-in-picture; fullscreen")
+      iframe.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture; fullscreen")
       iframe.allowFullscreen = true
       iframe.addEventListener("load", () => {
-        iframe.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1 }), "https://www.youtube-nocookie.com")
-        iframe.contentWindow.postMessage(JSON.stringify({ event: "command", func: "addEventListener", args: ["onStateChange"] }), "https://www.youtube-nocookie.com")
+        iframe.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1 }), this.playerOrigin)
+        iframe.contentWindow.postMessage(JSON.stringify({ event: "command", func: "addEventListener", args: ["onStateChange"] }), this.playerOrigin)
       })
       this.frameTarget.append(iframe)
     } else {
       const message = document.createElement("p")
-      message.textContent = "This is a sample video. Real videos will appear here when a video platform feed is connected."
+      message.textContent = id && !this.playerOrigin
+        ? "Video player is not configured. Set VIDEO_PLATFORM_PLAYER_BASE_URL and try again."
+        : "This is a sample video. Real videos will appear here when a video platform feed is connected."
       this.frameTarget.append(message)
     }
 

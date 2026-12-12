@@ -5,12 +5,13 @@
 This is a **localhost-only development preview**, not a production-ready
 service. It includes a watcher library, video platform channel imports, channel
 visibility settings, an installable-app shell, and device-lock instructions.
-Sample videos are illustrations and cannot be played. Settings are shared by
-the local preview household and persist in the development database.
+Sample videos are illustrations and cannot be played. The parent controls a
+shared whitelist; the watcher can view it but cannot change settings or access
+the admin console.
 
-Passkey authentication, invitations, recovery, automated background sync,
-and multi-household support are **not implemented**. Admin tools are restricted
-to the local preview user, not secured by a real login.
+Passkey sign-in and one-time invitations are available for local testing.
+Recovery, automated background sync, and multi-household support are **not
+implemented**.
 The preview routes return 404 outside development/test and reject non-loopback
 clients and non-local hostnames. Do not deploy or expose this preview.
 The iframe sandbox and device pinning are not guarantees of kid safety.
@@ -28,12 +29,47 @@ Open <http://localhost:3003/channels>. If port 3003 is occupied, choose a
 different port. The seed is idempotent and only creates sample data in
 development.
 
+### Test passkeys and invitations
+
+Use `localhost`, not `127.0.0.1`, in a current passkey-capable browser. The
+development seed creates `testparentuser` (admin) and `testkiduser` (watcher)
+and preserves the old preview household's channels for the parent. Run this
+once after seeding, then open the private link it prints to register the parent:
+
+```sh
+bin/rails channels:parent_invite
+```
+
+For another port, set `CHANNELS_PORT` when running the task. The task only
+works in development and refuses to replace an existing parent passkey.
+After signing in as the parent, open Settings → Admin console → Household &
+access and create the `testkiduser` invitation. Sign out, open the link, and
+create the kid's passkey. Sign out to switch accounts, select the account,
+and use the passkey sign-in button.
+Invitations expire after 24 hours, work once, and should be kept private;
+generating another invitation for an account revokes its previous unused link.
+
+There is no passkey recovery yet. Keep access to your authenticator; losing the
+parent passkey requires manually resetting the local development database.
+Passkeys and local-only guards are not a production deployment strategy.
+
+## Inspect the development database
+
+Install the VS Code [SQLite extension](https://marketplace.visualstudio.com/items?itemName=alexcvzz.vscode-sqlite).
+Run **SQLite: Open Database** from the Command Palette, select **Choose database
+from file**, and choose your development database. Open [db/overview.sql](db/overview.sql),
+run **SQLite: Use Database**, and choose the same file again. Select a statement
+and run **SQLite: Run Selected Query**. The file lists tables and shows up to ten
+rows from each, ordered by the first column descending. SQLite uses `LIMIT 10`
+rather than `TOP 10`.
+
+Database rows and query results can contain private information. Keep them out
+of source control and use the development database, not production, for testing.
+
 ## Video platform imports
 
-Put `VIDEO_PLATFORM_API_KEY=your-key-here` in the private
-`~/azinger.io/channels/secrets/keyvault.env` file (or provide the environment variable).
-`CHANNELS_DATA_ROOT` changes the parent data root; `CHANNELS_SECRETS_DIR`
-overrides the secrets directory directly.
+Put `VIDEO_PLATFORM_API_KEY=your-key-here` in the private keyvault file, or
+provide the environment variable.
 The app reads the file on each request; an environment variable takes
 precedence. The key stays server-side. Restrict it to YouTube Data API v3 in
 Google Cloud and do not commit it. The file accepts a literal key, optionally
@@ -41,12 +77,12 @@ single- or double-quoted; it does not evaluate variables or shell commands.
 The existing `YOUTUBE_API_KEY` name is also supported for compatibility; the
 new name takes precedence when both are set in the same location.
 
-Set `VIDEO_PLATFORM_API_BASE_URL=https://www.googleapis.com/youtube/v3` in
-`~/azinger.io/channels/config/appconfig.env`, or provide it as an environment
-variable. The URL must use HTTPS and cannot include credentials, a query, or a
-fragment. The server sends the API key to this configured address, so only
-use a trusted endpoint. `CHANNELS_DATA_ROOT` also changes this config file's
-parent directory.
+Set `VIDEO_PLATFORM_API_BASE_URL` and `VIDEO_PLATFORM_PLAYER_BASE_URL` in the
+private application configuration file, or provide them as environment
+variables. Both must be HTTPS URLs without credentials, a query, or a fragment.
+The player URL is the embed base, excluding the video ID, and is visible to the
+browser; do not put secrets in it. The server sends the API key to the configured
+API address, so only use trusted endpoints.
 
 The current integration still uses YouTube's API format, player, thumbnails,
 and Shorts behavior. Changing the base URL alone does not add support for a
@@ -86,16 +122,8 @@ sips -s format png --resampleHeightWidth 180 180 public/icon.svg --out public/ap
 
 Keep the mark inside the center 80% of the square for maskable app icons.
 
-Runtime data and deployment configuration are private and live under
-`~/azinger.io/channels`, outside this checkout:
-
-- `db/`: SQLite databases, including a separate disposable test database.
-- `files/`: Active Storage uploads; tests use `files/test/` and clear it.
-- `log/`: Rails logs.
-- `secrets/`: `keyvault.env`, `master.key`, and `credentials.yml.enc`; back them up privately.
-- `iac/`: the private Docker Compose configuration and generated Kamal
-  templates. The Kamal templates need configuration before use.
-- `config/`: `appconfig.env` for non-secret application settings.
+Runtime data and deployment configuration are private and live outside this
+checkout. Back up the private credentials separately.
 
 With Docker Desktop running, use these scripts from the repository root:
 
@@ -115,7 +143,7 @@ different port. The production container also logs to Docker output. Set
 
 Set `CHANNELS_DATA_ROOT` to use another root. `CHANNELS_DB_DIR`,
 `CHANNELS_FILES_DIR`, `CHANNELS_LOG_DIR`, and `CHANNELS_SECRETS_DIR` override
-individual directories for local Rails; Compose uses the directories beneath
-`CHANNELS_DATA_ROOT`, including its `iac/compose.yaml`. The test database is disposable; do not point it at
+individual directories for local Rails; Compose uses the configured data root.
+The test database is disposable; do not point it at
 production data. A fresh checkout needs its own private Rails credentials;
 never commit keys, encrypted credentials, databases, logs, or deployment state.

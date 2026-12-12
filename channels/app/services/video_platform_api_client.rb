@@ -36,19 +36,27 @@ class VideoPlatformApiClient
   end
 
   def self.configured_base_url
-    value = ENV["VIDEO_PLATFORM_API_BASE_URL"].presence ||
-      read_literal(Rails.configuration.x.appconfig_path, "VIDEO_PLATFORM_API_BASE_URL")
-    raise Error, "VIDEO_PLATFORM_API_BASE_URL is missing from the environment or private appconfig.env file." if value.blank?
+    configured_https_url("VIDEO_PLATFORM_API_BASE_URL")
+  end
+
+  def self.configured_player_base_url
+    configured_https_url("VIDEO_PLATFORM_PLAYER_BASE_URL")
+  end
+
+  def self.configured_https_url(name)
+    value = ENV[name].presence || read_literal(Rails.configuration.x.appconfig_path, name)
+    raise Error, "#{name} is missing from the environment or private appconfig.env file." if value.blank?
 
     uri = URI.parse(value)
     unless uri.is_a?(URI::HTTPS) && uri.host.present? && uri.port.between?(1, 65_535) &&
       uri.userinfo.nil? && uri.query.nil? && uri.fragment.nil?
-      raise Error, "VIDEO_PLATFORM_API_BASE_URL must be an HTTPS URL without credentials, query, or fragment."
+      raise Error, "#{name} must be an HTTPS URL without credentials, query, or fragment."
     end
     uri.to_s.sub(%r{/+\z}, "")
   rescue URI::InvalidURIError
-    raise Error, "VIDEO_PLATFORM_API_BASE_URL must be a valid HTTPS URL."
+    raise Error, "#{name} must be a valid HTTPS URL."
   end
+  private_class_method :configured_https_url
 
   def self.read_literal(path, name)
     value = nil

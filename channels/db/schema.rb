@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_020000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_031000) do
   create_table "api_request_logs", force: :cascade do |t|
     t.integer "triggered_by_user_id"
     t.string "endpoint", null: false
@@ -59,9 +59,34 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_020000) do
     t.datetime "revoked_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "invited_user_id"
     t.index ["code"], name: "index_invite_codes_on_code", unique: true
     t.index ["created_by_id"], name: "index_invite_codes_on_created_by_id"
+    t.index ["invited_user_id"], name: "index_invite_codes_on_invited_user_id"
     t.index ["used_by_id"], name: "index_invite_codes_on_used_by_id"
+  end
+
+  create_table "login_sessions", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "token_digest", null: false
+    t.datetime "expires_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["token_digest"], name: "index_login_sessions_on_token_digest", unique: true
+    t.index ["user_id"], name: "index_login_sessions_on_user_id"
+  end
+
+  create_table "passkey_challenges", force: :cascade do |t|
+    t.string "challenge", null: false
+    t.string "purpose", null: false
+    t.integer "invite_code_id"
+    t.datetime "expires_at", null: false
+    t.datetime "consumed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id"
+    t.index ["invite_code_id"], name: "index_passkey_challenges_on_invite_code_id"
+    t.index ["user_id"], name: "index_passkey_challenges_on_user_id"
   end
 
   create_table "user_channels", force: :cascade do |t|
@@ -84,8 +109,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_020000) do
     t.boolean "admin", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "whitelist_owner_id"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["webauthn_id"], name: "index_users_on_webauthn_id", unique: true
+    t.index ["whitelist_owner_id"], name: "index_users_on_whitelist_owner_id"
   end
 
   create_table "video_platform_quota_days", force: :cascade do |t|
@@ -116,8 +143,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_020000) do
   add_foreign_key "api_request_logs", "users", column: "triggered_by_user_id"
   add_foreign_key "credentials", "users"
   add_foreign_key "invite_codes", "users", column: "created_by_id"
+  add_foreign_key "invite_codes", "users", column: "invited_user_id"
   add_foreign_key "invite_codes", "users", column: "used_by_id"
+  add_foreign_key "login_sessions", "users"
+  add_foreign_key "passkey_challenges", "invite_codes"
+  add_foreign_key "passkey_challenges", "users"
   add_foreign_key "user_channels", "channels"
   add_foreign_key "user_channels", "users"
+  add_foreign_key "users", "users", column: "whitelist_owner_id"
   add_foreign_key "videos", "channels"
 end

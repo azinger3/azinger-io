@@ -1,0 +1,18 @@
+<% content_for :title, "Sign in — Channels" %>
+<main class="page narrow auth-page" data-controller="passkey"
+  data-passkey-options-url-value="<%= channels_login_options_path %>"
+  data-passkey-verify-url-value="<%= channels_passkey_login_path %>">
+  <%= image_tag "/channels-assets/mark.svg", alt: "", width: 52, height: 52 %>
+  <p class="eyebrow">LOCAL PREVIEW</p>
+  <h1>Welcome back<span class="accent">.</span></h1>
+  <p class="subheading">Sign in with your Channels passkey. No password needed.</p>
+  <% if @accounts.any? %>
+    <%= label_tag :account, "Account" %>
+    <%= select_tag :account, options_from_collection_for_select(@accounts, :id, :display_name), data: { passkey_target: "account" } %>
+  <% else %>
+    <p class="disclaimer">No passkeys have been registered yet.</p>
+  <% end %>
+  <p class="alert" role="alert" data-passkey-target="error" hidden></p>
+  <button type="button" class="primary-button" data-action="passkey#login" data-passkey-target="button" <%= "disabled" if @accounts.empty? %>>Sign in with a passkey</button>
+  <p class="disclaimer">New here? Ask the parent for an invitation link.</p>
+</main>

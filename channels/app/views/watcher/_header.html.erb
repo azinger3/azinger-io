@@ -5,7 +5,10 @@
   <span class="preview-label">LOCAL PREVIEW</span>
   <nav class="top-actions" aria-label="Main navigation">
     <%= link_to channels_path, class: current_page?(channels_path) ? "nav-link current" : "nav-link" do %><svg class="ui-icon" aria-hidden="true"><use href="/channels-assets/ui-icons.svg#home"></use></svg>Home<% end %>
-    <%= link_to channels_settings_path, class: current_page?(channels_settings_path) ? "nav-link current" : "nav-link" do %><svg class="ui-icon" aria-hidden="true"><use href="/channels-assets/ui-icons.svg#settings"></use></svg>Settings<% end %>
-    <%= link_to channels_settings_path, class: "profile", aria: { label: "Household settings" } do %>P<% end %>
+    <% if @user.admin? %>
+      <%= link_to channels_settings_path, class: current_page?(channels_settings_path) ? "nav-link current" : "nav-link" do %><svg class="ui-icon" aria-hidden="true"><use href="/channels-assets/ui-icons.svg#settings"></use></svg>Settings<% end %>
+    <% end %>
+    <span class="profile" title="<%= @user.display_name %>"><%= @user.display_name.first.upcase %></span>
+    <%= button_to "Sign out", channels_logout_path, method: :delete, class: "sign-out", form: { data: { turbo: false } } %>
   </nav>
 </header>

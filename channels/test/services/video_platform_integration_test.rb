@@ -55,6 +55,30 @@ class VideoPlatformIntegrationTest < ActiveSupport::TestCase
     end
   end
 
+  test "reads and validates the player base URL from private configuration" do
+    previous_path = Rails.configuration.x.appconfig_path
+    previous_url = ENV.delete("VIDEO_PLATFORM_PLAYER_BASE_URL")
+    Dir.mktmpdir do |root|
+      path = File.join(root, "appconfig.env")
+      Rails.configuration.x.appconfig_path = path
+      File.write(path, "VIDEO_PLATFORM_PLAYER_BASE_URL='https://configured.example/player/'\n")
+      assert_equal "https://configured.example/player", VideoPlatformApiClient.configured_player_base_url
+      ENV["VIDEO_PLATFORM_PLAYER_BASE_URL"] = "https://override.example/embed"
+      assert_equal "https://override.example/embed", VideoPlatformApiClient.configured_player_base_url
+      ENV.delete("VIDEO_PLATFORM_PLAYER_BASE_URL")
+      [ "http://insecure.example", "https://user:pass@example.com/embed", "https://example.com/embed?key=secret", "https://example.com/#fragment", "$VARIABLE" ].each do |url|
+        File.write(path, "VIDEO_PLATFORM_PLAYER_BASE_URL='#{url}'\n")
+        error = assert_raises(VideoPlatformApiClient::Error) { VideoPlatformApiClient.configured_player_base_url }
+        assert_match(/VIDEO_PLATFORM_PLAYER_BASE_URL/, error.message)
+      end
+      File.write(path, "")
+      assert_raises(VideoPlatformApiClient::Error) { VideoPlatformApiClient.configured_player_base_url }
+    end
+  ensure
+    Rails.configuration.x.appconfig_path = previous_path
+    ENV["VIDEO_PLATFORM_PLAYER_BASE_URL"] = previous_url
+  end
+
   test "logs responses without the key and keeps quota totals after pruning logs" do
     transport = ->(uri, key) {
       assert_equal "video-platform.example", uri.host

@@ -1,0 +1,13 @@
+<% content_for :title, "Invitation — Channels" %>
+<% content_for :head do %>
+  <meta name="turbo-cache-control" content="no-cache">
+  <meta name="referrer" content="no-referrer">
+<% end %>
+<%= render "watcher/header" %>
+<main class="page narrow auth-page">
+  <h1>Invitation for <%= @invitee.display_name %><span class="accent">.</span></h1>
+  <p class="subheading">Open this one-time link in the browser or device where this person will create their passkey. It expires in 24 hours.</p>
+  <p><%= link_to @invite_link, @invite_link %></p>
+  <p class="disclaimer">Anyone with this link can register this account. Keep it private.</p>
+  <%= link_to "Back to admin", channels_admin_path, class: "outline-button" %>
+</main>

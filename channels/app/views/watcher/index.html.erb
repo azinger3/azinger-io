@@ -1,5 +1,5 @@
 <% content_for :title, "Channels — a little more to love" %>
-<div data-controller="player">
+<%= tag.div data: { controller: "player", player_base_url_value: @video_platform_player_base_url } do %>
   <%= render "header" %>
   <main class="page">
     <section class="intro">
@@ -10,12 +10,13 @@
       </div>
       <span class="intro-decoration" aria-hidden="true">✳</span>
     </section>
+    <% if @player_configuration_error %><p class="alert" role="alert"><%= @player_configuration_error %></p><% end %>
 
     <section class="channel-section" aria-labelledby="channels-heading">
       <div class="section-heading">
         <div><p class="eyebrow muted">YOUR FAVORITES</p><h2 id="channels-heading">Your channels</h2></div>
-        <%= link_to "Manage channels ↗", channels_settings_path, class: "text-link" %>
-      </div>
+        <% if @user.admin? %><%= link_to "Manage channels ↗", channels_settings_path, class: "text-link" %><% end %>
+      <% end %>
       <div class="channel-list">
         <%= link_to channels_path, class: "channel-item #{'selected' unless @selected_channel}" do %>
           <span class="channel-avatar all-avatar">✳</span><span>All channels</span>

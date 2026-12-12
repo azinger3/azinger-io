@@ -1,5 +1,3 @@
-require "ipaddr"
-
 class WatcherController < ApplicationController
   REQUEST_PRESETS = {
     "channels.list" => {
@@ -21,11 +19,16 @@ class WatcherController < ApplicationController
   }.freeze
 
   before_action :require_local_preview
-  before_action :load_preview_user
-  before_action :require_admin, only: %i[admin video_platform_request import_request sync_channel]
+  before_action :require_login
+  before_action :require_admin, only: %i[settings add_channel update_settings admin video_platform_request import_request sync_channel]
 
   def index
-    @channels = @user.user_channels.where(active: true).order(:position, :id).includes(:channel).map(&:channel)
+    begin
+      @video_platform_player_base_url = VideoPlatformApiClient.configured_player_base_url
+    rescue VideoPlatformApiClient::Error => error
+      @player_configuration_error = error.message
+    end
+    @channels = @user.library_owner.user_channels.where(active: true).order(:position, :id).includes(:channel).map(&:channel)
     @selected_channel = @channels.find { |channel| channel.id.to_s == params[:channel] }
     scope = Video.includes(:channel).where(channel_id: @selected_channel ? [ @selected_channel.id ] : @channels.map(&:id), embeddable: true)
     @shorts = scope.where(is_short: true).order(published_at: :desc)
@@ -68,6 +71,7 @@ class WatcherController < ApplicationController
     end
     @request_params = @active_log&.endpoint == @active_endpoint ? (@active_log.query_params || {}) : REQUEST_PRESETS.fetch(@active_endpoint)[:params]
     @cached_channels = @user.channels.where.not(uploads_playlist_id: nil).order(:title)
+    @invitees = User.where(admin: false, whitelist_owner: @user).left_outer_joins(:credentials).where(credentials: { id: nil }).order(:display_name)
     begin
       @video_platform_api_base_url = VideoPlatformApiClient.configured_base_url
     rescue VideoPlatformApiClient::Error => error
@@ -103,28 +107,5 @@ class WatcherController < ApplicationController
     redirect_to channels_admin_path, alert: "The saved response is not valid JSON.", status: :see_other
   rescue VideoPlatformApiClient::Error => error
     redirect_to channels_admin_path(request: log&.id), alert: error.message, status: :see_other
-  end
-
-  private
-
-  def require_local_preview
-    address = IPAddr.new(request.get_header("REMOTE_ADDR").to_s)
-    return if (Rails.env.development? || Rails.env.test?) &&
-      address.loopback? && %w[localhost 127.0.0.1 ::1].include?(request.host)
-
-    head :not_found
-  rescue IPAddr::InvalidAddressError
-    head :not_found
-  end
-
-  def load_preview_user
-    @user = User.find_by(email: "preview@example.invalid")
-    return if @user
-
-    render plain: "Preview data is missing. Run bin/rails db:seed in development.", status: :service_unavailable
-  end
-
-  def require_admin
-    head :not_found unless @user.admin?
   end
 end
