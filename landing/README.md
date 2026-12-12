@@ -1,85 +1,54 @@
 # Landing
 
-## Production with Docker Compose
+Private data and deployment configuration live in `~/azinger.io/landing`:
+`db/` for SQLite databases, `files/` for Active Storage uploads, `log/` for
+logs, `secrets/` for `master.key` and `credentials.yml.enc`, and `iac/` for
+the Compose and Pulumi projects. `config/` is reserved for private
+configuration. Back up these directories privately; for consistent SQLite
+backups stop the app or use SQLite's backup facility.
 
-Docker Desktop must be running. From the repository root, create the host
-directories and start the app:
+## Production
 
-```sh
-mkdir -p /Users/rob/azinger.io/db /Users/rob/azinger.io/log
-./start-landing-prod.sh
-```
-
-The start script builds the image from the current source and starts the
-container in the background. Stop it with `./stop-landing-prod.sh`.
-The stop script also removes orphaned containers from the same Compose project.
-
-The app listens on host port 3000 and container port 80. Compose uses the
-`azinger-io-landing:main` image, mounts `config/master.key` read-only, and
-prepares the production databases on startup. Keep the master key private and
-back it up separately. The `db` directory also holds Active Storage uploads.
-The container is named `azinger-io-landing-main-container` and its network is
-`azinger-io-landing-main-network`; Docker names cannot use the image tag's
-colon.
-
-From `landing/`, you can also use Compose directly:
+With Docker Desktop running, from the repository root:
 
 ```sh
-docker compose logs -f     # follow container output
-docker compose down        # stop and remove the container and network
-docker compose up -d       # start again using the existing image
+./landing-prod-start.sh    # build and start
+./landing-prod-stop.sh     # stop without deleting data
+./landing-log-tail.sh      # follow Rails production log
+./landing-log-clear.sh     # truncate Rails production log
 ```
 
-`down` does not delete the bind-mounted databases, uploads, or logs. Rebuild
-with `docker compose up -d --build` after changing the app. Rails writes to
-both `log/production.log` and the container output, prefixing its entries with
-`[landing]`. Output from other processes, such as Puma, is not prefixed. Back
-up the data directories; for consistent SQLite backups, stop the app first or
-use SQLite's backup facility.
+The app listens on port 3000 and the Compose file is
+`~/azinger.io/landing/iac/compose.yaml`. The container mounts the database,
+files, logs, and credentials from the private directory; secrets are read-only.
+The image is `azinger-io-landing:main`, and the container is
+`azinger-io-landing-main-container`. Docker output includes Puma logs.
 
-Solid Queue is not used. Any future Active Job work runs in-process and is
-not persisted across restarts. An existing `production_queue.sqlite3` and
-its associated WAL files are left untouched.
-
-From the repository root, follow the last 100 lines and new Rails log entries:
+For direct Compose commands, from the repository root:
 
 ```sh
-./logs-landing.sh              # production
-./logs-landing.sh development  # local development
+export LANDING_APP_DIR="$PWD/landing"
+docker compose --project-directory "$LANDING_APP_DIR" \
+  -f "${LANDING_DATA_ROOT:-$HOME/azinger.io/landing}/iac/compose.yaml" logs -f
 ```
 
-Press Ctrl-C to stop following. The script follows the configured
-`LANDING_DATA_ROOT` for production or `LANDING_LOG_DIR` for development.
-Use `docker compose logs -f` for all container output, including Puma.
+Set `LANDING_DATA_ROOT` to use another private root (including its `iac/`
+directory), and optionally `LANDING_PORT` to change the host port. Local Rails
+also supports `LANDING_DB_DIR`, `LANDING_FILES_DIR`, `LANDING_LOG_DIR`, and
+`LANDING_SECRETS_DIR` overrides. Never commit credentials or runtime data.
+Removing a file from the current checkout does not remove it from Git history;
+review prior history and rotate any credentials that may have been exposed.
 
-Run `./clear-landing-log.sh` from the repository root to clear the production
-log file without stopping the app. This removes every entry in the file,
-including entries from other apps sharing it; Docker's container logs are
-unaffected.
+Solid Queue is not used; jobs run in-process and are not persisted across
+restarts. An existing `production_queue.sqlite3` is left untouched.
 
 ## Local development
 
-From the repository root, run `./landing-preview-start.sh` to start the
-development server on port 3001. Pass `-p <port>` to use another port.
-The preview uses a separate asset manifest so existing production assets do
-not hide stylesheet changes.
-Development uses
-`/Users/rob/azinger.io/db/development.sqlite3` and
-`/Users/rob/azinger.io/log/development.log`, separate from production. Create
-the directories above first, then run `bin/rails db:prepare` if needed. The
-test database remains in `storage/test.sqlite3`.
+Run `./landing-preview-start.sh` from the repository root for port 3001, or
+pass `-p <port>` for another port. Run `bin/rails db:prepare` from `landing/`
+if necessary. Development and production databases and logs are separate;
+the test database and `files/test/` are disposable. Follow the development
+log with `./landing-log-tail.sh development`.
 
-If you want to keep an existing `storage/development.sqlite3`, stop the old
-server and copy it to the new location before preparing the database. Do not
-overwrite an existing database; copy any existing logs separately if needed.
-Existing production databases in `storage/` likewise must be backed up and
-moved to the host `db` directory before the first container startup if you
-want to retain their data.
-
-The Cloudflare tunnel can continue to point to `localhost:3000` for production
-while the preview runs on port 3001.
-
-For another host or isolated run, set `LANDING_DATA_ROOT` for Compose (the
-directory containing `db` and `log`) and optionally `LANDING_PORT` for the
-host port. For local Rails, `LANDING_DB_DIR` and `LANDING_LOG_DIR` override
-the individual directories.
+The Cloudflare tunnel can continue to point to `localhost:3000` while the
+preview runs on port 3001.

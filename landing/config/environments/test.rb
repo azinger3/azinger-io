@@ -5,6 +5,7 @@
 
 Rails.application.configure do
   # Settings specified here will take precedence over those in config/application.rb.
+  config.paths["log"] = File.join(ENV.fetch("LANDING_LOG_DIR", File.join(ENV.fetch("LANDING_DATA_ROOT", File.join(Dir.home, "azinger.io", "landing")), "log")), "test.log")
 
   # While tests run files are not watched, reloading is not necessary.
   config.enable_reloading = false

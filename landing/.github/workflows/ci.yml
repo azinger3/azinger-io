@@ -91,7 +91,10 @@ jobs:
           RAILS_ENV: test
           # RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
           # REDIS_URL: redis://localhost:6379/0
-        run: bin/rails db:test:prepare test
+          LANDING_DATA_ROOT: ${{ runner.temp }}/landing
+        run: |
+          mkdir -p "$LANDING_DATA_ROOT"/{db,log,files}
+          bin/rails db:test:prepare test
 
   system-test:
     runs-on: ubuntu-latest
@@ -119,7 +122,10 @@ jobs:
           RAILS_ENV: test
           # RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
           # REDIS_URL: redis://localhost:6379/0
-        run: bin/rails db:test:prepare test:system
+          LANDING_DATA_ROOT: ${{ runner.temp }}/landing
+        run: |
+          mkdir -p "$LANDING_DATA_ROOT"/{db,log,files}
+          bin/rails db:test:prepare test:system
 
       - name: Keep screenshots from failed system tests
         uses: actions/upload-artifact@v4

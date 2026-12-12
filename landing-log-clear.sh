@@ -6,7 +6,7 @@ if [ "$#" -ne 0 ]; then
   exit 2
 fi
 
-log_file="${LANDING_DATA_ROOT:-/Users/rob/azinger.io}/log/production.log"
+log_file="${LANDING_DATA_ROOT:-$HOME/azinger.io/landing}/log/production.log"
 if [ ! -f "$log_file" ]; then
   echo "Log file not found: $log_file" >&2
   exit 1

@@ -2,4 +2,5 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/landing"
-exec docker compose down --remove-orphans
+export LANDING_APP_DIR="$PWD"
+exec docker compose --project-directory "$PWD" -f "${LANDING_DATA_ROOT:-$HOME/azinger.io/landing}/iac/compose.yaml" down --remove-orphans

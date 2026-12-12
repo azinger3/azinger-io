@@ -8,10 +8,10 @@ fi
 
 case "${1:-production}" in
   production)
-    log_file="${LANDING_DATA_ROOT:-/Users/rob/azinger.io}/log/production.log"
+    log_file="${LANDING_DATA_ROOT:-$HOME/azinger.io/landing}/log/production.log"
     ;;
   development)
-    log_file="${LANDING_LOG_DIR:-$HOME/azinger.io/log}/development.log"
+    log_file="${LANDING_LOG_DIR:-${LANDING_DATA_ROOT:-$HOME/azinger.io/landing}/log}/development.log"
     ;;
   *)
     echo "Usage: $0 [production|development]" >&2

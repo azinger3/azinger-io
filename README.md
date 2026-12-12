@@ -42,7 +42,7 @@ The landing app is served from this machine and exposed at https://example.com t
 6. Start the production container (see [landing/README.md](landing/README.md)
    for setup, rebuilds, and shutdown):
    ```sh
-   ./start-landing-prod.sh
+   ./landing-prod-start.sh
    ```
 7. Run the tunnel:
    ```sh
@@ -52,7 +52,7 @@ The landing app is served from this machine and exposed at https://example.com t
 ## Cloudflare Security Rule Maintenance
 Scanners constantly probe for leaked files (`.git`, `.env`, keys, backups, WordPress paths). Blocking them at Cloudflare's edge keeps them off the tunnel and out of the Rails log.
 
-For the prepared Python Pulumi project and instructions to safely import the existing dashboard rules, see [landing/iac/cloudflare](landing/iac/cloudflare/README.md). Until that import and an intentional update are complete, the dashboard remains the source of truth.
+The private Pulumi project and import instructions are in `/Users/rob/azinger.io/landing/iac/cloudflare`. Until that import and an intentional update are complete, the dashboard remains the source of truth.
 
 Dashboard: **Security → WAF → Custom rules → Create rule → Edit expression**, action **Block**.
 

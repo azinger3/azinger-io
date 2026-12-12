@@ -10,6 +10,10 @@ module Landing
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults 8.1
+    data_root = ENV.fetch("LANDING_DATA_ROOT", File.join(Dir.home, "azinger.io", "landing"))
+    secrets_dir = ENV.fetch("LANDING_SECRETS_DIR", File.join(data_root, "secrets"))
+    config.credentials.content_path = File.join(secrets_dir, "credentials.yml.enc")
+    config.credentials.key_path = File.join(secrets_dir, "master.key")
 
     # Please, add to the `ignore` list any other `lib` subdirectories that do
     # not contain `.rb` files, or that should not be reloaded or eager loaded.
