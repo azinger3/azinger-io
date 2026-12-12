@@ -37,9 +37,10 @@ and preserves the old preview household's channels for the parent. Run this
 once after seeding, then open the private link it prints to register the parent:
 
 ```sh
-bin/rails channels:parent_invite
+../channels-parent-invite.sh
 ```
 
+Alternatively, run `./channels-parent-invite.sh` from the repository root.
 For another port, set `CHANNELS_PORT` when running the task. The task only
 works in development and refuses to replace an existing parent passkey.
 After signing in as the parent, open Settings → Admin console → Household &
