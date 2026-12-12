@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <g fill="none" stroke-width="18" stroke-linecap="round">
+    <path d="M256 78a178 178 0 0 1 154 89" stroke="#ff475d"/>
+    <path d="M410 167a178 178 0 0 1 0 178" stroke="#ff9d42"/>
+    <path d="M410 345a178 178 0 0 1-154 89" stroke="#ffd647"/>
+    <path d="M256 434a178 178 0 0 1-154-89" stroke="#53d879"/>
+    <path d="M102 345a178 178 0 0 1 0-178" stroke="#41bdf2"/>
+    <path d="M102 167A178 178 0 0 1 256 78" stroke="#ad76f5"/>
+  </g>
+  <defs>
+    <clipPath id="bolt">
+      <path d="M279 102 171 271h63l-28 139 143-190h-68l41-118z"/>
+    </clipPath>
+  </defs>
+  <path d="M279 102 171 271h63l-28 139 143-190h-68l41-118z" fill="#141720" stroke="#141720" stroke-linejoin="round" stroke-width="24"/>
+  <g clip-path="url(#bolt)">
+    <path fill="#ff475d" d="M150 90h220v70H150z"/>
+    <path fill="#ff9d42" d="M150 160h220v50H150z"/>
+    <path fill="#ffd647" d="M150 210h220v50H150z"/>
+    <path fill="#53d879" d="M150 260h220v50H150z"/>
+    <path fill="#41bdf2" d="M150 310h220v50H150z"/>
+    <path fill="#ad76f5" d="M150 360h220v60H150z"/>
+  </g>
+  <path d="M279 102 171 271h63l-28 139 143-190h-68l41-118z" fill="none" stroke="#fff" stroke-linejoin="round" stroke-width="5"/>
+</svg>

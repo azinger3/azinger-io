@@ -10,5 +10,105 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 0) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_000000) do
+  create_table "api_request_logs", force: :cascade do |t|
+    t.integer "triggered_by_user_id"
+    t.string "endpoint", null: false
+    t.text "request_url"
+    t.json "query_params"
+    t.integer "http_status"
+    t.integer "quota_cost", default: 0, null: false
+    t.json "response_headers"
+    t.text "response_body"
+    t.integer "duration_ms"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["triggered_by_user_id"], name: "index_api_request_logs_on_triggered_by_user_id"
+  end
+
+  create_table "channels", force: :cascade do |t|
+    t.string "youtube_channel_id", null: false
+    t.string "uploads_playlist_id"
+    t.string "title", null: false
+    t.string "handle"
+    t.string "avatar_url"
+    t.datetime "last_synced_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["youtube_channel_id"], name: "index_channels_on_youtube_channel_id", unique: true
+  end
+
+  create_table "credentials", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "external_id", null: false
+    t.text "public_key", null: false
+    t.string "nickname"
+    t.integer "sign_count", default: 0, null: false
+    t.datetime "last_used_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["external_id"], name: "index_credentials_on_external_id", unique: true
+    t.index ["user_id"], name: "index_credentials_on_user_id"
+  end
+
+  create_table "invite_codes", force: :cascade do |t|
+    t.string "code", null: false
+    t.integer "created_by_id"
+    t.integer "used_by_id"
+    t.datetime "expires_at"
+    t.datetime "revoked_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["code"], name: "index_invite_codes_on_code", unique: true
+    t.index ["created_by_id"], name: "index_invite_codes_on_created_by_id"
+    t.index ["used_by_id"], name: "index_invite_codes_on_used_by_id"
+  end
+
+  create_table "user_channels", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "channel_id", null: false
+    t.integer "position", default: 0, null: false
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["channel_id"], name: "index_user_channels_on_channel_id"
+    t.index ["user_id", "channel_id"], name: "index_user_channels_on_user_id_and_channel_id", unique: true
+    t.index ["user_id"], name: "index_user_channels_on_user_id"
+  end
+
+  create_table "users", force: :cascade do |t|
+    t.string "email", null: false
+    t.string "display_name", null: false
+    t.string "webauthn_id"
+    t.string "recovery_code_digest"
+    t.boolean "admin", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["email"], name: "index_users_on_email", unique: true
+    t.index ["webauthn_id"], name: "index_users_on_webauthn_id", unique: true
+  end
+
+  create_table "videos", force: :cascade do |t|
+    t.integer "channel_id", null: false
+    t.string "youtube_video_id"
+    t.string "title", null: false
+    t.string "thumbnail_url"
+    t.integer "duration_seconds"
+    t.boolean "is_short", default: false, null: false
+    t.boolean "embeddable", default: true, null: false
+    t.datetime "published_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["channel_id"], name: "index_videos_on_channel_id"
+    t.index ["is_short"], name: "index_videos_on_is_short"
+    t.index ["youtube_video_id"], name: "index_videos_on_youtube_video_id", unique: true
+  end
+
+  add_foreign_key "api_request_logs", "users", column: "triggered_by_user_id"
+  add_foreign_key "credentials", "users"
+  add_foreign_key "invite_codes", "users", column: "created_by_id"
+  add_foreign_key "invite_codes", "users", column: "used_by_id"
+  add_foreign_key "user_channels", "channels"
+  add_foreign_key "user_channels", "users"
+  add_foreign_key "videos", "channels"
 end

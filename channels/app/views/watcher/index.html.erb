@@ -1,0 +1,57 @@
+<% content_for :title, "Channels — a little more to love" %>
+<div data-controller="player">
+  <%= render "header" %>
+  <main class="page">
+    <section class="intro">
+      <div>
+        <p class="eyebrow"><span class="sparkle">✦</span> A SPACE JUST FOR YOU</p>
+        <h1>Good to see you<span class="accent">.</span></h1>
+        <p class="subheading">A little corner of the internet, picked just for your family.</p>
+      </div>
+      <span class="intro-decoration" aria-hidden="true">✳</span>
+    </section>
+
+    <section class="channel-section" aria-labelledby="channels-heading">
+      <div class="section-heading">
+        <div><p class="eyebrow muted">YOUR FAVORITES</p><h2 id="channels-heading">Your channels</h2></div>
+        <%= link_to "Manage channels ↗", channels_settings_path, class: "text-link" %>
+      </div>
+      <div class="channel-list">
+        <%= link_to channels_path, class: "channel-item #{'selected' unless @selected_channel}" do %>
+          <span class="channel-avatar all-avatar">✳</span><span>All channels</span>
+        <% end %>
+        <% @channels.each do |channel| %>
+          <%= link_to channels_path(channel: channel.id), class: "channel-item #{'selected' if @selected_channel == channel}" do %>
+            <span class="channel-avatar color-<%= channel.id % 5 %>"><%= channel.title.first %></span><span><%= channel.title %></span>
+          <% end %>
+        <% end %>
+      </div>
+    </section>
+
+    <section class="shelf" aria-labelledby="shorts-heading">
+      <div class="section-heading"><div><p class="eyebrow muted">A LITTLE SOMETHING</p><h2 id="shorts-heading">Short & sweet <span class="heading-sparkle">✦</span></h2></div><span class="section-hint">Quick little discoveries</span></div>
+      <div class="shorts-row">
+        <%= render partial: "video", collection: @shorts %>
+        <% if @shorts.empty? %><p class="empty-state">No short videos here yet. Try another channel or update your settings.</p><% end %>
+      </div>
+    </section>
+
+    <section class="shelf" aria-labelledby="episodes-heading">
+      <div class="section-heading"><div><p class="eyebrow muted">SETTLE IN</p><h2 id="episodes-heading">Something to watch</h2></div><span class="section-hint">Made for curious minds</span></div>
+      <div class="episode-grid">
+        <%= render partial: "video", collection: @episodes %>
+        <% if @episodes.empty? %><p class="empty-state">No episodes here yet. Try another channel or update your settings.</p><% end %>
+      </div>
+    </section>
+    <footer>Made for little moments of wonder <span>✦</span></footer>
+  </main>
+
+  <dialog class="player-dialog" data-player-target="dialog" data-action="click->player#backdrop keydown.esc->player#close">
+    <div class="player-panel">
+      <div class="player-header"><div><p class="eyebrow muted">NOW WATCHING</p><h2 data-player-target="title"></h2><p data-player-target="channel"></p></div><button class="close-button" type="button" data-action="player#close" aria-label="Close player">×</button></div>
+      <div class="player-frame" data-player-target="frame"></div>
+      <button class="drawer-handle" type="button" data-action="click->player#toggleSuggestions touchstart->player#touchStart touchend->player#touchEnd" aria-expanded="false" data-player-target="handle"><span></span> More to watch</button>
+      <div class="suggestions" data-player-target="suggestions" hidden></div>
+    </div>
+  </dialog>
+</div>

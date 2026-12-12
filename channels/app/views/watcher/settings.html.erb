@@ -1,0 +1,36 @@
+<% content_for :title, "Household settings — Channels" %>
+<%= render "header" %>
+<main class="page narrow" data-controller="setup">
+  <%= link_to "← Back to watching", channels_path, class: "back-link" %>
+  <p class="eyebrow"><span class="sparkle">✦</span> THE GROWN-UP SPACE</p>
+  <h1>Make it yours<span class="accent">.</span></h1>
+  <p class="subheading">A little peace of mind, set up your way.</p>
+  <% if notice %><p class="notice" role="status"><%= notice %></p><% end %>
+
+  <section class="settings-card">
+    <div class="card-heading"><span class="card-icon"><svg class="ui-icon" aria-hidden="true"><use href="/channels-assets/ui-icons.svg#channels"></use></svg></span><div><h2>Your channels</h2><p>Choose which channels appear in your family's space.</p></div></div>
+    <%= form_with url: channels_settings_path, method: :patch do %>
+      <div class="settings-list">
+        <% @subscriptions.each do |subscription| %>
+          <label class="setting-row">
+            <span class="channel-avatar small color-<%= subscription.channel.id % 5 %>"><%= subscription.channel.title.first %></span>
+            <span class="setting-name"><strong><%= subscription.channel.title %></strong><small><%= subscription.channel.handle %></small></span>
+            <%= check_box_tag "channel_ids[]", subscription.channel_id, subscription.active?, class: "toggle" %>
+          </label>
+        <% end %>
+      </div>
+      <%= submit_tag "Save changes", class: "primary-button" %>
+    <% end %>
+  </section>
+  <section class="settings-card">
+    <div class="card-heading"><span class="card-icon lavender"><svg class="ui-icon" aria-hidden="true"><use href="/channels-assets/ui-icons.svg#lock"></use></svg></span><div><h2>A little extra peace of mind</h2><p>Keep this device focused on Channels.</p></div></div>
+    <div data-setup-target="instructions">
+      <p>Add Channels to your home screen, then use your device's screen pinning or Guided Access feature to keep your child in the app.</p>
+    </div>
+    <p class="disclaimer">Device controls help limit navigation but are not a substitute for supervision.</p>
+  </section>
+  <section class="settings-card compact">
+    <div><h2>Local preview</h2><p>You're viewing sample data. Passkeys and household accounts are not set up yet.</p></div>
+    <%= link_to "Admin preview ↗", channels_admin_path, class: "outline-button" %>
+  </section>
+</main>

@@ -1,0 +1,16 @@
+<% content_for :title, "Admin preview — Channels" %>
+<%= render "header" %>
+<main class="page narrow">
+  <%= link_to "← Back to settings", channels_settings_path, class: "back-link" %>
+  <p class="eyebrow"><span class="sparkle">✦</span> LOCAL PREVIEW ONLY</p>
+  <h1>Admin console<span class="accent">.</span></h1>
+  <p class="subheading">A placeholder for the tools that will keep your household running.</p>
+  <section class="settings-card">
+    <div class="card-heading"><span class="card-icon">⌁</span><div><h2>YouTube API explorer</h2><p>Not connected</p></div></div>
+    <p>The API explorer, live sync, quota tracking, and cache tools are not implemented yet. No API key is used by this preview.</p>
+  </section>
+  <section class="settings-card">
+    <div class="card-heading"><span class="card-icon lavender">◉</span><div><h2>Household &amp; access</h2><p>Not connected</p></div></div>
+    <p>Passkeys, invitations, recovery, and user management are not implemented. This preview is restricted to localhost in development and must not be used as a production service.</p>
+  </section>
+</main>

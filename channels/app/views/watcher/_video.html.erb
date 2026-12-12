@@ -1,0 +1,20 @@
+<button type="button" class="video-card <%= video.is_short? ? "short-card" : "episode-card" %>"
+        data-action="click->player#open"
+        data-player-id-param="<%= video.youtube_video_id %>"
+        data-player-title-param="<%= video.title %>"
+        data-player-channel-param="<%= video.channel.title %>"
+        data-player-format-param="<%= video.is_short? ? "short" : "episode" %>">
+  <span class="thumbnail color-<%= video.channel.id % 5 %>">
+    <% if video.thumbnail_url.present? && video.thumbnail_url.start_with?("https://i.ytimg.com/") %>
+      <%= image_tag video.thumbnail_url, alt: "", loading: "lazy", referrerpolicy: "no-referrer" %>
+    <% else %>
+      <span class="thumbnail-art"><%= video.channel.title.first %></span>
+    <% end %>
+    <span class="play-icon"><svg class="ui-icon" aria-hidden="true"><use href="/channels-assets/ui-icons.svg#play"></use></svg></span>
+    <% if video.duration_seconds.present? %>
+      <span class="duration"><%= format("%d:%02d", video.duration_seconds / 60, video.duration_seconds % 60) %></span>
+    <% end %>
+  </span>
+  <span class="video-title"><%= video.title %></span>
+  <span class="video-channel"><%= video.channel.title %><% if video.youtube_video_id.blank? %> <span aria-hidden="true">·</span> Sample<% end %></span>
+</button>

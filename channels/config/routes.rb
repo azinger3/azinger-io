@@ -5,6 +5,15 @@ Rails.application.routes.draw do
   # Can be used by load balancers and uptime monitors to verify that the app is live.
   get "up" => "rails/health#show", as: :rails_health_check
 
+  scope "/channels" do
+    root "watcher#index", as: :channels
+    get "settings", to: "watcher#settings", as: :channels_settings
+    patch "settings", to: "watcher#update_settings"
+    get "admin", to: "watcher#admin", as: :channels_admin
+    get "manifest.json", to: "preview_pwa#manifest", as: :channels_manifest
+    get "service-worker.js", to: "preview_pwa#service_worker", as: :channels_service_worker
+  end
+
   # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
   # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
   # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
