@@ -17,7 +17,7 @@ class FamilyPreviewTest < ActionDispatch::IntegrationTest
     ENV["RJVCA_PASS"] = @previous_password
   end
 
-  test "developer invites a family to register and switch profiles without passkeys or PINs" do
+  test "developer invites a family to register and protect parent mode with a PIN" do
     post channels_request_path, params: { family_request: { family_name: "Example family", contact_email: "family@example.invalid" } }
     request_record = FamilyRequest.last
     post channels_developer_login_path, params: { username: "test-developer", password: "wrong" }
@@ -39,7 +39,19 @@ class FamilyPreviewTest < ActionDispatch::IntegrationTest
     assert InviteCode.find_by!(invited_user: family).used_by_id == family.id
     get channels_profiles_path
     assert_response :success
+    assert_select "a[href=?]", channels_parent_path
+    get channels_parent_path
+    assert_redirected_to channels_pin_setup_path
+    post channels_pin_setup_path, params: { parent_pin: "2480", parent_pin_confirmation: "2481" }
+    assert_redirected_to channels_pin_setup_path
+    assert_nil family.reload.parent_pin_digest
+    post channels_pin_setup_path, params: { parent_pin: "2480", parent_pin_confirmation: "2480" }
+    assert_redirected_to channels_settings_path
+    assert family.reload.parent_pin_digest.present?
+    get channels_profiles_path
     post channels_unlock_parent_path
+    assert_redirected_to channels_parent_path
+    post channels_unlock_parent_path, params: { parent_pin: "2480" }
     assert_redirected_to channels_watch_path
     post channels_create_profile_path, params: { family_profile: { name: "Watcher", avatar_color: 2 } }
     assert_redirected_to channels_settings_path
@@ -48,7 +60,7 @@ class FamilyPreviewTest < ActionDispatch::IntegrationTest
     assert_redirected_to channels_watch_path
     get channels_settings_path
     assert_response :not_found
-    post channels_unlock_parent_path
+    post channels_unlock_parent_path, params: { parent_pin: "2480" }
     get channels_settings_path
     assert_response :success
     delete channels_logout_path
@@ -115,13 +127,119 @@ class FamilyPreviewTest < ActionDispatch::IntegrationTest
     family.set_parent_pin!("1234")
     credential_id = family.credentials.first.id
     pin_digest = family.reload.parent_pin_digest
+    get channels_parent_path
+    assert_response :success
+    assert_select "a", text: /Forgot PIN/, count: 0
+    assert_select "main" do |elements|
+      assert_no_match(/passkey/i, elements.first.text)
+    end
     delete channels_logout_path
+    get channels_login_path
+    assert_select "form[action=?][method=post]", channels_login_path
+    assert_select 'input[name="username"]'
     post channels_login_path, params: { username: "existing" }
     assert_redirected_to channels_profiles_path
-    post channels_unlock_parent_path
+    post channels_unlock_parent_path, params: { parent_pin: "1234" }
     assert_redirected_to channels_watch_path
     assert_equal credential_id, family.credentials.first.id
     assert_equal pin_digest, family.reload.parent_pin_digest
+  end
+
+  test "existing families without a PIN can select children but must set a PIN for parent mode" do
+    family = User.create!(email: "existing@example.invalid", username: "existing", display_name: "Existing", admin: true)
+    _, code = InviteCode.issue_with_code!(user: family, created_by: nil)
+    post channels_register_path, params: { username: "existing", invite_code: code }
+    child = family.family_profiles.create!(name: "Child")
+    delete channels_logout_path
+    post channels_login_path, params: { username: "existing" }
+    assert_redirected_to channels_profiles_path
+
+    post channels_select_profile_path(child)
+    get channels_watch_path
+    assert_response :success
+    assert_select "a[href=?]", channels_settings_path, count: 0
+    assert_select ".empty-state", text: /ask a parent/, count: 2
+    get channels_pin_setup_path
+    assert_response :not_found
+    post channels_pin_setup_path, params: { parent_pin: "1234", parent_pin_confirmation: "1234" }
+    assert_response :not_found
+    assert_nil family.reload.parent_pin_digest
+    get channels_settings_path
+    assert_response :not_found
+
+    get channels_profiles_path
+    get channels_parent_path
+    assert_redirected_to channels_pin_setup_path
+    other_session = family.login_sessions.create!(token_digest: LoginSession.digest("other-session"),
+      expires_at: 1.day.from_now, parent_unlocked_until: 10.minutes.from_now)
+    post channels_pin_setup_path, params: { parent_pin: "1234", parent_pin_confirmation: "1234" }
+    assert_redirected_to channels_settings_path
+    assert_nil other_session.reload.parent_unlocked_until
+    get channels_profiles_path
+    get channels_parent_path
+    assert_response :success
+    post channels_unlock_parent_path, params: { parent_pin: "0000" }
+    assert_redirected_to channels_parent_path
+    get channels_settings_path
+    assert_redirected_to channels_profiles_path
+    post channels_unlock_parent_path, params: { parent_pin: "1234" }
+    assert_redirected_to channels_watch_path
+    get channels_settings_path
+    assert_response :success
+  end
+
+  test "child profiles cannot access parent screens or actions" do
+    family = User.create!(email: "family@example.invalid", username: "family", display_name: "Family", admin: true)
+    _, code = InviteCode.issue_with_code!(user: family, created_by: nil)
+    post channels_register_path, params: { username: "family", invite_code: code }
+    post channels_pin_setup_path, params: { parent_pin: "1234", parent_pin_confirmation: "1234" }
+    child = family.family_profiles.create!(name: "Child")
+    post channels_select_profile_path(child)
+
+    [ channels_settings_path, channels_search_channels_path, channels_admin_path,
+      channels_import_status_path(1), channels_pin_setup_path ].each do |path|
+      get path
+      assert_response :not_found, "Child could access #{path}"
+    end
+    [
+      [ :patch, channels_settings_path ],
+      [ :post, channels_add_channel_path ],
+      [ :post, channels_add_suggestion_path(1) ],
+      [ :post, channels_import_search_channel_path ],
+      [ :post, channels_video_platform_request_path ],
+      [ :post, channels_import_request_path(1) ],
+      [ :post, channels_sync_channel_path(1) ],
+      [ :post, channels_create_profile_path ],
+      [ :delete, channels_delete_profile_path(child) ],
+      [ :post, channels_pin_setup_path ]
+    ].each do |method, path|
+      public_send method, path
+      assert_response :not_found, "Child could access #{path}"
+    end
+    assert family.family_profiles.exists?(child.id)
+    assert family.reload.verify_parent_pin("1234")
+  end
+
+  test "parent PIN attempts are locked even when family passkeys are bypassed" do
+    family = User.create!(email: "family@example.invalid", username: "family", display_name: "Family", admin: true)
+    _, code = InviteCode.issue_with_code!(user: family, created_by: nil)
+    post channels_register_path, params: { username: "family", invite_code: code }
+    post channels_pin_setup_path, params: { parent_pin: "1234", parent_pin_confirmation: "1234" }
+    get channels_profiles_path
+    5.times do
+      post channels_unlock_parent_path, params: { parent_pin: "0000" }
+      assert_redirected_to channels_parent_path
+    end
+    post channels_unlock_parent_path, params: { parent_pin: "1234" }
+    assert_redirected_to channels_parent_path
+    get channels_settings_path
+    assert_redirected_to channels_profiles_path
+    travel 16.minutes do
+      post channels_unlock_parent_path, params: { parent_pin: "1234" }
+      assert_redirected_to channels_watch_path
+      get channels_settings_path
+      assert_response :success
+    end
   end
 
   test "preview works on production origin and localhost IP and never opens developer access" do
@@ -135,6 +253,13 @@ class FamilyPreviewTest < ActionDispatch::IntegrationTest
     https!
     post channels_register_path, params: { username: "previewfamily", invite_code: code }
     assert_redirected_to channels_profiles_path
+    get channels_parent_path
+    assert_redirected_to channels_pin_setup_path
+    post channels_pin_setup_path, params: { parent_pin: "1234", parent_pin_confirmation: "1234" }
+    assert_redirected_to channels_settings_path
+    get channels_profiles_path
+    post channels_unlock_parent_path, params: { parent_pin: "1234" }
+    assert_redirected_to channels_watch_path
     get channels_developer_path
     assert_redirected_to channels_developer_login_path
     delete channels_logout_path

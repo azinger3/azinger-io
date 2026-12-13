@@ -55,17 +55,20 @@ class ApplicationController < ActionController::Base
     head :not_found unless parent_mode?
   end
 
+  def require_parent_selection
+    head :not_found if @login_session.family_profile_id.present?
+  end
+
   def family_security_enabled?
     Rails.configuration.x.family_security_enabled == true
   end
 
   def parent_mode?
     @user&.admin? && @login_session&.family_profile_id.nil? &&
-      (!family_security_enabled? || @login_session.parent_unlocked_until&.future?)
+      @user.parent_pin_digest.present? && @login_session.parent_unlocked_until&.future?
   end
 
   def require_profile
-    return redirect_to(channels_pin_setup_path) if family_security_enabled? && @user.parent_pin_digest.blank?
     return if parent_mode? || @user.family_profiles.exists?(id: @login_session.family_profile_id)
 
     redirect_to channels_profiles_path

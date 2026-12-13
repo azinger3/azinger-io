@@ -33,7 +33,7 @@
       <div class="section-heading"><div><p class="eyebrow muted">A LITTLE SOMETHING</p><h2 id="shorts-heading">Shorties <span class="heading-sparkle">✦</span></h2></div><span class="section-hint">Quick little discoveries</span></div>
       <div class="shorts-row">
         <%= render partial: "video", collection: @shorts %>
-        <% if @shorts.empty? %><p class="empty-state">No short videos here yet. Try another channel or update your settings.</p><% end %>
+        <% if @shorts.empty? %><p class="empty-state">No short videos here yet. <%= parent_mode? ? "Try another channel or update your settings." : "Try another channel or ask a parent to add one." %></p><% end %>
       </div>
     </section>
 
@@ -41,7 +41,7 @@
       <div class="section-heading"><div><p class="eyebrow muted">SETTLE IN</p><h2 id="episodes-heading">Something to watch</h2></div><span class="section-hint">Made for curious minds</span></div>
       <div class="episode-grid">
         <%= render partial: "video", collection: @episodes %>
-        <% if @episodes.empty? %><p class="empty-state">No episodes here yet. Try another channel or update your settings.</p><% end %>
+        <% if @episodes.empty? %><p class="empty-state">No episodes here yet. <%= parent_mode? ? "Try another channel or update your settings." : "Try another channel or ask a parent to add one." %></p><% end %>
       </div>
     </section>
     <footer>Made for little moments of wonder <span>✦</span></footer>

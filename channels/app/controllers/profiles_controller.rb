@@ -1,8 +1,8 @@
 class ProfilesController < ApplicationController
   before_action :require_channels_access
   before_action :require_login
-  before_action :require_pin, except: %i[pin_setup set_pin], if: :family_security_enabled?
   before_action :require_admin, only: %i[create destroy]
+  before_action :require_parent_selection, only: %i[pin_setup set_pin]
   before_action :prevent_caching
 
   def index
@@ -17,14 +17,12 @@ class ProfilesController < ApplicationController
   end
 
   def parent
-    redirect_to channels_profiles_path unless family_security_enabled?
+    @login_session.update!(family_profile: nil, parent_unlocked_until: nil, pin_reset_authorized_until: nil)
+    redirect_to channels_pin_setup_path if @user.parent_pin_digest.blank?
   end
 
   def unlock
-    unless family_security_enabled?
-      @login_session.update!(family_profile: nil, parent_unlocked_until: nil, pin_reset_authorized_until: nil)
-      return redirect_to channels_watch_path, status: :see_other
-    end
+    return redirect_to channels_parent_path, status: :see_other if @user.parent_pin_digest.blank?
 
     if @user.verify_parent_pin(params[:parent_pin])
       @login_session.update!(family_profile: nil, parent_unlocked_until: 15.minutes.from_now, pin_reset_authorized_until: nil)
@@ -35,21 +33,28 @@ class ProfilesController < ApplicationController
   end
 
   def pin_setup
-    return if @user.parent_pin_digest.blank? || @login_session.pin_reset_authorized_until&.future?
+    return if @user.parent_pin_digest.blank?
 
     head :not_found
   end
 
   def set_pin
-    unless @user.parent_pin_digest.blank? || @login_session.pin_reset_authorized_until&.future?
-      return head :not_found
-    end
+    return head :not_found if @user.parent_pin_digest.present?
     pin = params[:parent_pin]
     unless pin.is_a?(String) && pin.match?(/\A[0-9]{4}\z/) && pin == params[:parent_pin_confirmation]
       return redirect_to channels_pin_setup_path, alert: "Enter the same four-digit PIN twice.", status: :see_other
     end
 
-    @user.set_parent_pin!(pin)
+    saved = false
+    @user.with_lock do
+      if @user.parent_pin_digest.blank?
+        @user.set_parent_pin!(pin)
+        @user.login_sessions.update_all(parent_unlocked_until: nil, pin_reset_authorized_until: nil)
+        saved = true
+      end
+    end
+    return head :not_found unless saved
+
     @login_session.update!(family_profile: nil, parent_unlocked_until: 15.minutes.from_now, pin_reset_authorized_until: nil)
     redirect_to channels_settings_path, notice: "Parent PIN saved. Add profiles and choose your channels.", status: :see_other
   end
@@ -71,10 +76,6 @@ class ProfilesController < ApplicationController
   end
 
   private
-
-  def require_pin
-    redirect_to channels_pin_setup_path if @user.parent_pin_digest.blank?
-  end
 
   def prevent_caching
     response.headers["Cache-Control"] = "no-store"

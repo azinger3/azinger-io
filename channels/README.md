@@ -9,7 +9,8 @@ shared whitelist; the watcher can view it but cannot change settings or access
 the admin console.
 
 One-time invitations, separate family libraries, and read-only developer
-support are available. Family passkeys and parent PINs are temporarily bypassed.
+support are available. Family passkey sign-in is temporarily bypassed; parent
+controls require a PIN.
 Automated background sync and passkey recovery are **not implemented**.
 Development routes reject non-loopback clients and non-local hostnames;
 production is restricted to `https://azinger.io` behind the configured tunnel.
@@ -38,21 +39,27 @@ choose **Request an invitation**. Submit a family name and contact email; the
 developer reviews requests and sends invitation codes manually.
 
 Enter the code under **Register with an invitation code** and choose a username.
-Select the parent to add child profiles and choose channels in Settings.
+Select the parent, set a four-digit PIN, then add child profiles and choose
+channels in Settings. Existing families without a PIN are prompted to set one
+when they select the parent.
 Suggested channels that are not already cached, and channel search/import,
 require the video platform API key.
 Settings uses `/channels/preferences`; its video platform tools use
 `/channels/tools`.
 
 After signing in with the username, select a child or parent on **Who's
-watching?**. Parent mode does not request a PIN.
-**Anyone who knows a registered family username can access that family's
-library and settings**, including by switching to the parent profile.
-The invitation controls registration, not subsequent sign-in. Do not rely on
-family accounts or child profiles to protect private information or settings
-during this preview. Developer access remains password-protected and separate.
+watching?**. Children can watch without a PIN; parent mode requires the PIN
+and expires after 15 minutes. Five incorrect PIN attempts lock further attempts
+for 15 minutes. PIN reset is not currently available, so keep the PIN safe.
 
-The passkey and PIN implementation and existing credentials remain in place.
+**Anyone who knows a registered family username can access that family's
+library**, and can set its initial PIN if one has not yet been set.
+The invitation controls registration, not subsequent sign-in. A four-digit PIN
+is not a substitute for secure family authentication. Do not rely on family
+accounts or child profiles to protect private information during this preview.
+Developer access remains password-protected and separate.
+
+The passkey implementation and existing credentials remain in place.
 `CHANNELS_FAMILY_SECURITY_ENABLED=true` selects the previous secured flow, but
 accounts registered during this preview have no passkey; they need a verified
 enrollment or recovery process before the secured flow can be restored.

@@ -31,7 +31,7 @@
   <p class="eyebrow"><%= Rails.env.production? ? "FAMILY PREVIEW" : "LOCAL PREVIEW" %></p>
   <h1>Welcome back<span class="accent">.</span></h1>
   <p class="subheading">Sign in with your family username.</p>
-  <p class="disclaimer">Preview: anyone who knows your username can access your family and its settings.</p>
+  <p class="disclaimer">Preview: anyone who knows your username can access your family library and set a PIN if you have not set one yet.</p>
   <% if notice %><p class="notice" role="status"><%= notice %></p><% end %>
   <% if alert %><p class="alert" role="alert"><%= alert %></p><% end %>
   <%= form_with url: channels_login_path, class: "auth-form", data: { turbo: false } do %>

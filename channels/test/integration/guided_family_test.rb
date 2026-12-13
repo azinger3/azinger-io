@@ -95,35 +95,29 @@ class GuidedFamilyTest < ActionDispatch::IntegrationTest
     assert_redirected_to channels_login_path
   end
 
-  test "parent PIN lockout and passkey reauthentication for reset" do
+  test "parent PIN lockout does not allow resetting an existing PIN" do
     parent = User.create!(email: "parent@example.invalid", username: "parenttest", display_name: "Parent", admin: true)
-    client = register_passkey(parent)
+    register_passkey(parent)
     post channels_pin_setup_path, params: { parent_pin: "1234", parent_pin_confirmation: "1234" }
+    pin_digest = parent.reload.parent_pin_digest
     get channels_profiles_path
     5.times { post channels_unlock_parent_path, params: { parent_pin: "0000" } }
     post channels_unlock_parent_path, params: { parent_pin: "1234" }
     assert_redirected_to channels_parent_path
     get channels_settings_path
     assert_redirected_to channels_profiles_path
+    parent.login_sessions.last.update!(pin_reset_authorized_until: 5.minutes.from_now)
     get channels_pin_setup_path
     assert_response :not_found
-
-    post channels_pin_reset_options_path, as: :json
-    assertion = client.get(challenge: response.parsed_body.fetch("challenge"), user_verified: true)
-    post channels_pin_reset_verify_path, params: { credential: assertion }, as: :json
-    assert_response :success
-    assert_equal channels_pin_setup_path, response.parsed_body.fetch("redirect")
-    get channels_profiles_path
-    get channels_pin_setup_path
-    assert_response :not_found
-    post channels_pin_reset_options_path, as: :json
-    assertion = client.get(challenge: response.parsed_body.fetch("challenge"), user_verified: true)
-    post channels_pin_reset_verify_path, params: { credential: assertion }, as: :json
-    assert_response :success
     post channels_pin_setup_path, params: { parent_pin: "5678", parent_pin_confirmation: "5678" }
-    assert_redirected_to channels_settings_path
-    assert parent.reload.verify_parent_pin("5678")
-    assert_not parent.verify_parent_pin("1234")
+    assert_response :not_found
+    assert_equal pin_digest, parent.reload.parent_pin_digest
+    get "/channels/pin/reset"
+    assert_response :not_found
+    post "/channels/pin/reset/options", as: :json
+    assert_response :not_found
+    post "/channels/pin/reset/verify", as: :json
+    assert_response :not_found
   end
 
   test "developer attempts are limited even if credentials are correct" do

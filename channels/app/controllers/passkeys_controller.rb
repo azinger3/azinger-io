@@ -3,7 +3,7 @@ class PasskeysController < ApplicationController
   before_action :require_passkey_host, unless: -> { !family_security_enabled? && %w[login register preview_login preview_register logout].include?(action_name) }
   before_action :prevent_caching
   before_action :require_preview_mode, only: %i[preview_login preview_register]
-  before_action :require_login, only: %i[logout reset_pin reset_options reset_verify]
+  before_action :require_login, only: :logout
   before_action only: %i[registration_options login_options] do
     limit_public_requests(name: "passkey-options", per_ip: 30, total: 300, period: 15.minutes)
   end
@@ -132,26 +132,6 @@ class PasskeysController < ApplicationController
     render json: { redirect: channels_profiles_path }
   rescue WebAuthn::Error
     render_error("Passkey sign-in could not be verified.")
-  end
-
-  def reset_pin
-  end
-
-  def reset_options
-    options = relying_party.options_for_authentication(allow: @user.credentials.pluck(:external_id), user_verification: "required")
-    store_challenge(options, "reset_pin", user: @user)
-    render json: options
-  end
-
-  def reset_verify
-    challenge = consume_challenge("reset_pin")
-    return render_error("Passkey verification expired. Start again.") unless challenge && challenge.user_id == @user.id
-    return render_error("Passkey verification failed.") unless verify_assertion(challenge)
-
-    @login_session.update!(pin_reset_authorized_until: 5.minutes.from_now, family_profile: nil, parent_unlocked_until: nil)
-    render json: { redirect: channels_pin_setup_path }
-  rescue WebAuthn::Error
-    render_error("Passkey verification failed.")
   end
 
   def logout

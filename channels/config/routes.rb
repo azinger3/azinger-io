@@ -33,9 +33,6 @@ Rails.application.routes.draw do
     post "passkeys/registration", to: "passkeys#create_registration", as: :channels_registration
     post "passkeys/login/options", to: "passkeys#login_options", as: :channels_login_options
     post "passkeys/login", to: "passkeys#create_login", as: :channels_passkey_login
-    get "pin/reset", to: "passkeys#reset_pin", as: :channels_pin_reset
-    post "pin/reset/options", to: "passkeys#reset_options", as: :channels_pin_reset_options
-    post "pin/reset/verify", to: "passkeys#reset_verify", as: :channels_pin_reset_verify
     get "preferences", to: "watcher#settings", as: :channels_settings
     patch "preferences", to: "watcher#update_settings"
     post "preferences/channels", to: "watcher#add_channel", as: :channels_add_channel

@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
   static targets = ["username", "button", "error", "inviteCode"]
-  static values = { optionsUrl: String, verifyUrl: String, reset: Boolean }
+  static values = { optionsUrl: String, verifyUrl: String }
 
   async login() {
     await this.run(false)
@@ -24,7 +24,7 @@ export default class extends Controller {
       const code = registration ? this.inviteCodeTarget.value.trim() : null
       if (registration && !token && !/^[0-9]{4}$/.test(code)) throw new Error("Enter the four-digit invitation code.")
       const username = this.hasUsernameTarget ? this.usernameTarget.value.trim() : ""
-      const options = await this.post(this.optionsUrlValue, registration ? { invite_token: token, invite_code: code, username } : (this.resetValue ? {} : { username }))
+      const options = await this.post(this.optionsUrlValue, registration ? { invite_token: token, invite_code: code, username } : { username })
       const publicKey = registration
         ? PublicKeyCredential.parseCreationOptionsFromJSON(options)
         : PublicKeyCredential.parseRequestOptionsFromJSON(options)

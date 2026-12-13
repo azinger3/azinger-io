@@ -28,7 +28,7 @@
   <p class="eyebrow"><%= Rails.env.production? ? "FAMILY PREVIEW" : "LOCAL PREVIEW" %></p>
   <h1>Join Channels<span class="accent">.</span></h1>
   <p class="subheading">Choose a username and enter your four-digit invitation code. Codes expire after 10 minutes.</p>
-  <p class="disclaimer">Preview: anyone who knows your username can access your family and its settings.</p>
+  <p class="disclaimer">Preview: anyone who knows your username can access your family library and set a PIN if you have not set one yet.</p>
   <% if alert %><p class="alert" role="alert"><%= alert %></p><% end %>
   <%= form_with url: channels_register_path, class: "auth-form", data: { turbo: false } do %>
     <%= hidden_field_tag :invite_token, params[:invite_token], data: { invitation_target: "token" } %>

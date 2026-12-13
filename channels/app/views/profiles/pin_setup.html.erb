@@ -2,6 +2,7 @@
 <main class="page narrow auth-page">
   <h1>Set your parent PIN<span class="accent">.</span></h1>
   <p class="subheading">Use four digits to protect parent controls on this family account.</p>
+  <p class="disclaimer">Keep your PIN safe. PIN reset is not available.</p>
   <% if alert %><p class="alert" role="alert"><%= alert %></p><% end %>
   <%= form_with url: channels_pin_setup_path, class: "auth-form" do %>
     <div class="auth-field">
@@ -14,4 +15,5 @@
     </div>
     <%= submit_tag "Save PIN", class: "primary-button" %>
   <% end %>
+  <p><%= link_to "Back to profiles", channels_profiles_path, class: "text-link" %></p>
 </main>

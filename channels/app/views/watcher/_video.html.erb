@@ -5,8 +5,8 @@
         data-player-channel-param="<%= video.channel.title %>"
         data-player-format-param="<%= video.is_short? ? "short" : "episode" %>">
   <span class="thumbnail color-<%= video.channel.id % 5 %>">
-    <% if video.thumbnail_url.present? && video.thumbnail_url.start_with?("https://i.ytimg.com/") %>
-      <%= image_tag video.thumbnail_url, alt: "", loading: "lazy", referrerpolicy: "no-referrer" %>
+    <% if (thumbnail_url = video_thumbnail_url(video)) %>
+      <%= image_tag thumbnail_url, alt: "", loading: "lazy", referrerpolicy: "no-referrer" %>
     <% else %>
       <span class="thumbnail-art"><%= video.channel.title.first %></span>
     <% end %>

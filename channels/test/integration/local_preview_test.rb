@@ -28,6 +28,30 @@ class LocalPreviewTest < ActionDispatch::IntegrationTest
     assert_select ".video-card", count: 2
   end
 
+  test "Shorts use unletterboxed YouTube thumbnails while other images retain their URLs" do
+    short = Video.find_by!(title: "A sample short")
+    episode = Video.find_by!(title: "A sample episode")
+    short.update!(thumbnail_url: "https://i.ytimg.com/vi/abcdefghijk/hqdefault.jpg")
+    episode.update!(thumbnail_url: "https://i.ytimg.com/vi/abcdefghijk/hqdefault.jpg")
+
+    get channels_watch_path
+    assert_select ".short-card img[src=?]", "https://i.ytimg.com/vi/abcdefghijk/mqdefault.jpg"
+    assert_select ".episode-card img[src=?]", episode.thumbnail_url
+
+    short.update!(thumbnail_url: "https://i.ytimg.com/vi/abcdefghijk/default.jpg")
+    get channels_watch_path
+    assert_select ".short-card img[src=?]", "https://i.ytimg.com/vi/abcdefghijk/mqdefault.jpg"
+
+    short.update!(thumbnail_url: "https://i.ytimg.com/custom/thumbnail.jpg")
+    get channels_watch_path
+    assert_select ".short-card img[src=?]", short.thumbnail_url
+
+    short.update!(thumbnail_url: "https://example.invalid/thumbnail.jpg")
+    get channels_watch_path
+    assert_select ".short-card img", count: 0
+    assert_select ".short-card .thumbnail-art", count: 1
+  end
+
   test "watcher reports a missing player URL without hiding the library" do
     previous_url = ENV.delete("VIDEO_PLATFORM_PLAYER_BASE_URL")
     previous_path = Rails.configuration.x.appconfig_path
