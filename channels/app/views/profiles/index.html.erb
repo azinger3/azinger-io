@@ -1,0 +1,23 @@
+<% content_for :title, "Who's watching? — Channels" %>
+<main class="page narrow auth-page">
+  <%= image_tag "/channels/channels-assets/mark.svg", alt: "", width: 52, height: 52 %>
+  <p class="eyebrow">YOUR FAMILY</p>
+  <h1>Who’s watching<span class="accent">?</span></h1>
+  <div class="channel-list">
+    <% @profiles.each do |profile| %>
+      <%= button_to channels_select_profile_path(profile), class: "channel-item profile-choice" do %>
+        <span class="channel-avatar color-<%= profile.avatar_color %>"><%= profile.name.first.upcase %></span><span><%= profile.name %></span>
+      <% end %>
+    <% end %>
+    <% if family_security_enabled? %>
+      <%= link_to channels_parent_path, class: "channel-item" do %>
+        <span class="channel-avatar color-4"><%= @user.display_name.first.upcase %></span><span><%= @user.display_name %> · Parent</span>
+      <% end %>
+    <% else %>
+      <%= button_to channels_unlock_parent_path, class: "channel-item profile-choice" do %>
+        <span class="channel-avatar color-4"><%= @user.display_name.first.upcase %></span><span><%= @user.display_name %> · Parent</span>
+      <% end %>
+    <% end %>
+  </div>
+  <%= button_to "Sign out", channels_logout_path, method: :delete, class: "outline-button", form: { data: { turbo: false } } %>
+</main>

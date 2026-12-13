@@ -1,7 +1,7 @@
 <% content_for :title, "Household settings — Channels" %>
 <%= render "header" %>
 <main class="page narrow" data-controller="setup">
-  <%= link_to "← Back to watching", channels_path, class: "back-link" %>
+  <%= link_to "← Back to watching", channels_watch_path, class: "back-link" %>
   <p class="eyebrow"><span class="sparkle">✦</span> THE GROWN-UP SPACE</p>
   <h1>Make it yours<span class="accent">.</span></h1>
   <p class="subheading">A little peace of mind, set up your way.</p>
@@ -9,7 +9,56 @@
   <% if alert %><p class="alert" role="alert"><%= alert %></p><% end %>
 
   <section class="settings-card">
-    <div class="card-heading"><span class="card-icon"><svg class="ui-icon" aria-hidden="true"><use href="/channels-assets/ui-icons.svg#channels"></use></svg></span><div><h2>Add a video platform channel</h2><p>Import its latest public uploads by handle.</p></div></div>
+    <div class="card-heading"><span class="card-icon">◉</span><div><h2>Who’s watching?</h2><p>Add a profile for each child.</p></div></div>
+    <% @profiles.each do |profile| %>
+      <div class="history-row"><span><%= profile.name %></span><%= button_to "Remove", channels_delete_profile_path(profile), method: :delete, class: "outline-button" %></div>
+    <% end %>
+    <%= form_with scope: :family_profile, url: channels_create_profile_path, class: "inline-form" do |form| %>
+      <%= form.label :name, "Watcher name" %>
+      <%= form.text_field :name, required: true, maxlength: 40 %>
+      <%= form.label :avatar_color, "Avatar color" %>
+      <%= form.select :avatar_color, [["Purple", 0], ["Coral", 1], ["Green", 2], ["Pink", 3], ["Gold", 4]] %>
+      <%= form.submit "Add watcher", class: "primary-button" %>
+    <% end %>
+  </section>
+
+  <section class="settings-card">
+    <h2>Suggested channels</h2>
+    <p>Choose a channel below, or search for another. Adding an uncached channel requires the video platform API.</p>
+    <% WatcherController::SUGGESTED_CHANNELS.each do |handle, title| %>
+      <% channel = @suggestions[handle.downcase] %>
+      <div class="history-row"><span><%= channel&.title || title %> · <%= handle %></span>
+        <% if channel %>
+          <%= button_to "Add channel", channels_add_suggestion_path(channel), class: "outline-button" unless @user.user_channels.exists?(channel: channel, active: true) %>
+        <% else %>
+          <%= button_to "Add channel", channels_add_channel_path, params: { handle: handle }, class: "outline-button" %>
+        <% end %>
+      </div>
+    <% end %>
+  </section>
+  <% if @imports.any? %>
+    <section class="settings-card">
+      <h2>Recent channel imports</h2>
+      <% @imports.each do |import| %>
+        <div class="history-row">
+          <span><%= import.created_at.strftime("%b %-d, %H:%M") %> · <%= import.status.capitalize %></span>
+          <%= link_to "View import", channels_import_status_path(import), class: "text-link" %>
+        </div>
+      <% end %>
+    </section>
+  <% end %>
+  <section class="settings-card">
+    <h2>Find channels</h2>
+    <%= form_with url: channels_search_channels_path, method: :get, class: "inline-form" do %>
+      <%= label_tag :q, "Search channels" %>
+      <%= text_field_tag :q, nil, maxlength: 100, required: true %>
+      <%= submit_tag "Search", class: "primary-button" %>
+    <% end %>
+    <p class="disclaimer">Searching uses video platform API quota.</p>
+  </section>
+
+  <section class="settings-card">
+    <div class="card-heading"><span class="card-icon"><svg class="ui-icon" aria-hidden="true"><use href="/channels/channels-assets/ui-icons.svg#channels"></use></svg></span><div><h2>Add a video platform channel</h2><p>Import its latest public uploads by handle.</p></div></div>
     <%= form_with url: channels_add_channel_path, method: :post, class: "inline-form" do %>
       <%= label_tag :handle, "Video platform handle", class: "sr-only" %>
       <%= text_field_tag :handle, nil, placeholder: "@channelhandle", required: true, maxlength: 101, autocomplete: "off" %>
@@ -19,7 +68,7 @@
   </section>
 
   <section class="settings-card">
-    <div class="card-heading"><span class="card-icon"><svg class="ui-icon" aria-hidden="true"><use href="/channels-assets/ui-icons.svg#channels"></use></svg></span><div><h2>Your channels</h2><p>Choose which channels appear in your family's space.</p></div></div>
+    <div class="card-heading"><span class="card-icon"><svg class="ui-icon" aria-hidden="true"><use href="/channels/channels-assets/ui-icons.svg#channels"></use></svg></span><div><h2>Your channels</h2><p>Choose which channels appear in your family's space.</p></div></div>
     <%= form_with url: channels_settings_path, method: :patch do %>
       <div class="settings-list">
         <% @subscriptions.each do |subscription| %>
@@ -34,14 +83,14 @@
     <% end %>
   </section>
   <section class="settings-card">
-    <div class="card-heading"><span class="card-icon lavender"><svg class="ui-icon" aria-hidden="true"><use href="/channels-assets/ui-icons.svg#lock"></use></svg></span><div><h2>A little extra peace of mind</h2><p>Keep this device focused on Channels.</p></div></div>
+    <div class="card-heading"><span class="card-icon lavender"><svg class="ui-icon" aria-hidden="true"><use href="/channels/channels-assets/ui-icons.svg#lock"></use></svg></span><div><h2>A little extra peace of mind</h2><p>Keep this device focused on Channels.</p></div></div>
     <div data-setup-target="instructions">
       <p>Add Channels to your home screen, then use your device's screen pinning or Guided Access feature to keep your child in the app.</p>
     </div>
     <p class="disclaimer">Device controls help limit navigation but are not a substitute for supervision.</p>
   </section>
   <section class="settings-card compact">
-    <div><h2>Local preview</h2><p>Signed in as <%= @user.display_name %>. This library can include sample and imported channels.</p></div>
+    <div><h2>Family account</h2><p>Signed in as <%= @user.display_name %>. This library can include sample and imported channels.</p></div>
     <%= link_to "Admin console ↗", channels_admin_path, class: "outline-button" %>
   </section>
 </main>

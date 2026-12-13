@@ -2,18 +2,17 @@
 
 ## Local preview
 
-This is a **localhost-only development preview**, not a production-ready
-service. It includes a watcher library, video platform channel imports, channel
+Channels includes a watcher library, video platform channel imports, channel
 visibility settings, an installable-app shell, and device-lock instructions.
 Sample videos are illustrations and cannot be played. The parent controls a
 shared whitelist; the watcher can view it but cannot change settings or access
 the admin console.
 
-Passkey sign-in and one-time invitations are available for local testing.
-Recovery, automated background sync, and multi-household support are **not
-implemented**.
-The preview routes return 404 outside development/test and reject non-loopback
-clients and non-local hostnames. Do not deploy or expose this preview.
+One-time invitations, separate family libraries, and read-only developer
+support are available. Family passkeys and parent PINs are temporarily bypassed.
+Automated background sync and passkey recovery are **not implemented**.
+Development routes reject non-loopback clients and non-local hostnames;
+production is restricted to `https://azinger.io` behind the configured tunnel.
 The iframe sandbox and device pinning are not guarantees of kid safety.
 
 To run locally:
@@ -29,30 +28,78 @@ Open <http://localhost:3003/channels>. If port 3003 is occupied, choose a
 different port. The seed is idempotent and only creates sample data in
 development.
 
-### Test passkeys and invitations
+### Guided family setup
 
-Use `localhost`, not `127.0.0.1`, in a current passkey-capable browser. The
-development seed creates `testparentuser` (admin) and `testkiduser` (watcher)
-and preserves the old preview household's channels for the parent. Run this
-once after seeding, then open the private link it prints to register the parent:
+For the local preview, use `localhost` or `127.0.0.1`; other devices cannot
+reach the local preview.
+In production, use `https://azinger.io/channels`. At `/channels`, install the app
+using the Chrome menu → Cast, save, and share → Install page as app. Open the installed app and
+choose **Request an invitation**. Submit a family name and contact email; the
+developer reviews requests and sends invitation codes manually.
+
+Enter the code under **Register with an invitation code** and choose a username.
+Select the parent to add child profiles and choose channels in Settings.
+Suggested channels that are not already cached, and channel search/import,
+require the video platform API key.
+Settings uses `/channels/preferences`; its video platform tools use
+`/channels/tools`.
+
+After signing in with the username, select a child or parent on **Who's
+watching?**. Parent mode does not request a PIN.
+**Anyone who knows a registered family username can access that family's
+library and settings**, including by switching to the parent profile.
+The invitation controls registration, not subsequent sign-in. Do not rely on
+family accounts or child profiles to protect private information or settings
+during this preview. Developer access remains password-protected and separate.
+
+The passkey and PIN implementation and existing credentials remain in place.
+`CHANNELS_FAMILY_SECURITY_ENABLED=true` selects the previous secured flow, but
+accounts registered during this preview have no passkey; they need a verified
+enrollment or recovery process before the secured flow can be restored.
+Do not enable it for existing families until that process is available.
+
+The development seed also creates the `testparentuser` family and a
+`testkiduser` profile, preserving the old preview household's channels. If that
+parent is not already registered, run this once after seeding:
 
 ```sh
 ../channels-parent-invite.sh
 ```
 
 Alternatively, run `./channels-parent-invite.sh` from the repository root.
-For another port, set `CHANNELS_PORT` when running the task. The task only
-works in development and refuses to replace an existing parent passkey.
-After signing in as the parent, open Settings → Admin console → Household &
-access and create the `testkiduser` invitation. Sign out, open the link, and
-create the kid's passkey. Sign out to switch accounts, select the account,
-and use the passkey sign-in button.
-Invitations expire after 24 hours, work once, and should be kept private;
-generating another invitation for an account revokes its previous unused link.
+For another port, set `CHANNELS_PORT` when running the task. It only works in
+development and refuses to replace a registered parent account. Existing
+parents can sign in with their username; their passkeys and PINs are retained.
 
-There is no passkey recovery yet. Keep access to your authenticator; losing the
-parent passkey requires manually resetting the local development database.
-Passkeys and local-only guards are not a production deployment strategy.
+### Developer access
+
+Set `RJVCA_USER` and `RJVCA_PASS` in the private keyvault file or as environment
+variables. Supply your own values; no default developer credentials are
+included. In production the developer password must contain at least 15
+characters; use a unique, randomly generated password. Environment variables
+take precedence. Open `/channels/developer/login`
+to sign in separately from a family. The developer console lists requests and
+provides a one-use code and link to send manually. Issuing another invitation
+revokes the earlier unused invitation. Registered families cannot be
+re-invited through this console.
+
+If sign-in reports a configuration error, update the private credentials;
+changes to environment variables require restarting the container. Changes to
+the private keyvault file are read on the next attempt when no environment
+variable overrides them. After five attempts, wait 15 minutes before retrying.
+
+The console also provides an audited, read-only snapshot of a family's
+profiles, channels, and recent videos. It does not impersonate a family or
+modify its settings. Sign out of developer access before signing in as your
+family. Developer sign-in is limited to five attempts per 15 minutes globally.
+
+Codes expire after 10 minutes; links expire after 24 hours. Either can be used
+once and should be kept private. The app allows five code attempts per 15-minute
+window across the app; links remain usable during this limit. Generating
+another invitation for an account revokes its previous unused code and link.
+
+There is no automated passkey recovery yet. Passkeys created for localhost do
+not carry over to the production domain.
 
 ## Inspect the development database
 
@@ -110,18 +157,22 @@ Failed or timed-out calls count conservatively against the local estimate.
 ## Brand assets
 
 The flat rainbow lightning mark is available as a transparent SVG in
-`public/channels-assets/mark.svg`; `public/icon.svg` adds a dark background.
-`public/channels-assets/ui-icons.svg` contains reusable home, channels, shorts,
+`public/channels/channels-assets/mark.svg`; `public/channels/icon.svg` adds a dark background.
+`public/channels/channels-assets/ui-icons.svg` contains reusable home, channels, shorts,
 play, settings, and lock symbols. The PWA and Apple home-screen PNGs are
-generated from `public/icon.svg`. On macOS, regenerate them after editing it:
+generated from `public/channels/icon.svg`. On macOS, regenerate them after editing it:
 
 ```sh
-sips -s format png --resampleHeightWidth 512 512 public/icon.svg --out public/icon.png
-sips -s format png --resampleHeightWidth 192 192 public/icon.svg --out public/icon-192.png
-sips -s format png --resampleHeightWidth 180 180 public/icon.svg --out public/apple-touch-icon.png
+sips -s format png --resampleHeightWidth 512 512 public/channels/icon.svg --out public/channels/icon.png
+sips -s format png --resampleHeightWidth 192 192 public/channels/icon.svg --out public/channels/icon-192.png
+sips -s format png --resampleHeightWidth 180 180 public/channels/icon.svg --out public/channels/apple-touch-icon.png
+swift -e 'import CoreGraphics; import ImageIO; import Foundation; import UniformTypeIdentifiers; let s = CGImageSourceCreateWithURL(URL(fileURLWithPath:"public/channels/apple-touch-icon.png") as CFURL, nil)!; let i = CGImageSourceCreateImageAtIndex(s, 0, nil)!; let c = CGContext(data:nil, width:180, height:180, bitsPerComponent:8, bytesPerRow:0, space:CGColorSpaceCreateDeviceRGB(), bitmapInfo:CGImageAlphaInfo.noneSkipLast.rawValue)!; c.setFillColor(red:20/255, green:23/255, blue:32/255, alpha:1); c.fill(CGRect(x:0,y:0,width:180,height:180)); c.draw(i, in:CGRect(x:0,y:0,width:180,height:180)); let d = CGImageDestinationCreateWithURL(URL(fileURLWithPath:"public/channels/apple-touch-icon-v2.png") as CFURL, UTType.png.identifier as CFString, 1, nil)!; CGImageDestinationAddImage(d, c.makeImage()!, nil); guard CGImageDestinationFinalize(d) else { fatalError("PNG export failed") }'
 ```
 
 Keep the mark inside the center 80% of the square for maskable app icons.
+The iPhone icon is opaque and uses a versioned URL; change its filename and the
+layout link when updating it so devices do not keep an older cached icon.
+An existing Home Screen installation may need to be removed and added again.
 
 Runtime data and deployment configuration are private and live outside this
 checkout. Back up the private credentials separately.
@@ -137,10 +188,45 @@ With Docker Desktop running, use these scripts from the repository root:
 ./channels-preview-start.sh       # development server on port 3003
 ```
 
+The container listens on port 80 and binds host port 3002 to localhost;
+`CHANNELS_PORT` changes the host port. The startup health check only verifies
+that Rails is running.
+
+Production expects an HTTPS-terminating Cloudflare Tunnel that forwards the
+original host and `X-Forwarded-Proto`, and **must not** be exposed directly.
+Enable Cloudflare's Always Use HTTPS, and route `/channels` and its descendants
+to the container before the landing app's catch-all rule:
+
+```yaml
+ingress:
+  - hostname: azinger.io
+    path: ^/channels(/.*)?$
+    service: http://localhost:3002
+  - hostname: azinger.io
+    service: http://localhost:3000
+  - service: http_status:404
+```
+
+Allow `/channels/manifest`, `/channels/service-worker.js`, and
+`/channels/assets/` through Cloudflare security rules. The production database
+is separate from development; existing localhost passkeys and family data are
+not automatically copied. Back up the production database and private Rails
+credentials together. Rotating the Rails secret invalidates sessions and the
+parent PIN/invitation digests.
+
+For the soft launch, waitlist submissions are limited to 10 per client and
+100 total per hour; family preview sign-in and registration requests are
+limited to 30 per client and 300 total per 15 minutes. These shared limits can temporarily block legitimate
+users during an attack. Configure Cloudflare rate limiting and protect developer
+access at the edge as well. Test the HTTPS tunnel, registration, sign-in, and
+PWA on the real domain before inviting families.
+
 For development, install the gems and run `bin/rails db:prepare` from
 `channels/` first if needed. Pass `-p <port>` to the preview script to use a
-different port. The production container also logs to Docker output. Set
-`CHANNELS_PORT` to change its host port.
+different port. The production container also logs to Docker output.
+Channel imports run in the background and display their progress under Settings.
+Production runs the Solid Queue worker within Puma; back up the queue database
+alongside the primary database. The health check does not verify the worker.
 
 Set `CHANNELS_DATA_ROOT` to use another root. `CHANNELS_DB_DIR`,
 `CHANNELS_FILES_DIR`, `CHANNELS_LOG_DIR`, and `CHANNELS_SECRETS_DIR` override

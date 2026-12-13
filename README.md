@@ -52,7 +52,9 @@ The landing app is served from this machine and exposed at https://example.com t
 ## Cloudflare Security Rule Maintenance
 Scanners constantly probe for leaked files (`.git`, `.env`, keys, backups, WordPress paths). Blocking them at Cloudflare's edge keeps them off the tunnel and out of the Rails log.
 
-The private Pulumi project and import instructions are in `/Users/rob/azinger.io/landing/iac/cloudflare`. Until that import and an intentional update are complete, the dashboard remains the source of truth.
+The Pulumi project and its import instructions are maintained privately outside
+this repository. Until that import and an intentional update are complete, the
+dashboard remains the source of truth.
 
 Dashboard: **Security → WAF → Custom rules → Create rule → Edit expression**, action **Block**.
 

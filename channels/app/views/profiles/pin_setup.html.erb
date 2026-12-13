@@ -1,0 +1,17 @@
+<% content_for :title, "Set parent PIN — Channels" %>
+<main class="page narrow auth-page">
+  <h1>Set your parent PIN<span class="accent">.</span></h1>
+  <p class="subheading">Use four digits to protect parent controls on this family account.</p>
+  <% if alert %><p class="alert" role="alert"><%= alert %></p><% end %>
+  <%= form_with url: channels_pin_setup_path, class: "auth-form" do %>
+    <div class="auth-field">
+      <%= label_tag :parent_pin, "Parent PIN" %>
+      <%= password_field_tag :parent_pin, nil, inputmode: "numeric", pattern: "[0-9]{4}", maxlength: 4, required: true, autocomplete: "new-password", placeholder: "Four-digit PIN" %>
+    </div>
+    <div class="auth-field">
+      <%= label_tag :parent_pin_confirmation, "Confirm PIN" %>
+      <%= password_field_tag :parent_pin_confirmation, nil, inputmode: "numeric", pattern: "[0-9]{4}", maxlength: 4, required: true, autocomplete: "new-password", placeholder: "Re-enter your PIN" %>
+    </div>
+    <%= submit_tag "Save PIN", class: "primary-button" %>
+  <% end %>
+</main>

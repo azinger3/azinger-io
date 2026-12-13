@@ -28,11 +28,13 @@ class VideoPlatformApiClient
   def self.configured_key
     path = Rails.configuration.x.keyvault_path
     key = ENV["VIDEO_PLATFORM_API_KEY"].presence || ENV["YOUTUBE_API_KEY"].presence ||
-      read_literal(path, "VIDEO_PLATFORM_API_KEY") || read_literal(path, "YOUTUBE_API_KEY")
+      PrivateConfig.read(path, "VIDEO_PLATFORM_API_KEY") || PrivateConfig.read(path, "YOUTUBE_API_KEY")
     raise Error, "VIDEO_PLATFORM_API_KEY is missing from the environment or private keyvault.env file." if key.blank?
     raise Error, "VIDEO_PLATFORM_API_KEY has an invalid format." unless key.match?(/\A[A-Za-z0-9_-]+\z/)
 
     key
+  rescue PrivateConfig::Error => error
+    raise Error, error.message
   end
 
   def self.configured_base_url
@@ -44,7 +46,7 @@ class VideoPlatformApiClient
   end
 
   def self.configured_https_url(name)
-    value = ENV[name].presence || read_literal(Rails.configuration.x.appconfig_path, name)
+    value = ENV[name].presence || PrivateConfig.read(Rails.configuration.x.appconfig_path, name)
     raise Error, "#{name} is missing from the environment or private appconfig.env file." if value.blank?
 
     uri = URI.parse(value)
@@ -55,28 +57,10 @@ class VideoPlatformApiClient
     uri.to_s.sub(%r{/+\z}, "")
   rescue URI::InvalidURIError
     raise Error, "#{name} must be a valid HTTPS URL."
+  rescue PrivateConfig::Error => error
+    raise Error, error.message
   end
   private_class_method :configured_https_url
-
-  def self.read_literal(path, name)
-    value = nil
-    pattern = /\A\s*(?:export\s+)?#{Regexp.escape(name)}\s*=/
-    assignment = /\A\s*(?:export\s+)?#{Regexp.escape(name)}\s*=\s*(?:"([^"\r\n]*)"|'([^'\r\n]*)'|([^\s#]*))\s*(?:#.*)?\z/
-    File.foreach(path) do |line|
-      next unless line.match?(pattern)
-
-      raise Error, "#{name} is defined more than once in the private configuration file." unless value.nil?
-      match = line.match(assignment)
-      raise Error, "#{name} has an invalid format in the private configuration file." unless match
-      value = match.captures.compact.first
-    end
-    value
-  rescue Errno::ENOENT
-    nil
-  rescue Errno::EACCES, Errno::EISDIR
-    raise Error, "Unable to read the private configuration file for #{name}."
-  end
-  private_class_method :read_literal
 
   def call(endpoint, params)
     resource, allowed = ENDPOINTS.fetch(endpoint) { raise Error, "Unsupported video platform endpoint." }

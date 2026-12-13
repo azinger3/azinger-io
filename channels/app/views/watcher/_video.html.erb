@@ -10,7 +10,7 @@
     <% else %>
       <span class="thumbnail-art"><%= video.channel.title.first %></span>
     <% end %>
-    <span class="play-icon"><svg class="ui-icon" aria-hidden="true"><use href="/channels-assets/ui-icons.svg#play"></use></svg></span>
+    <span class="play-icon"><svg class="ui-icon" aria-hidden="true"><use href="/channels/channels-assets/ui-icons.svg#play"></use></svg></span>
     <% if video.duration_seconds.present? %>
       <span class="duration"><%= format("%d:%02d", video.duration_seconds / 60, video.duration_seconds % 60) %></span>
     <% end %>

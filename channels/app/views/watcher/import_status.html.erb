@@ -1,0 +1,18 @@
+<% content_for :title, "Channel import — Channels" %>
+<% if @import.active? %>
+  <% content_for :head do %><meta http-equiv="refresh" content="3"><% end %>
+<% end %>
+<%= render "header" %>
+<main class="page narrow auth-page">
+  <h1>Channel import<span class="accent">.</span></h1>
+  <% if @import.active? %>
+    <p role="status">Importing your channel and checking videos. This can take a few minutes; this page updates automatically.</p>
+    <p class="disclaimer">You can leave this page and return to it later.</p>
+    <% if @import.status == "queued" %><p class="disclaimer">Waiting for the import worker. If this remains queued, check that the worker is running.</p><% end %>
+  <% elsif @import.status == "succeeded" %>
+    <p class="notice" role="status"><%= @import.result_message %></p>
+  <% else %>
+    <p class="alert" role="alert"><%= @import.result_message %></p>
+  <% end %>
+  <p><%= link_to "Back to settings", channels_settings_path, class: "primary-button" %></p>
+</main>

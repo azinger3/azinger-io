@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_031000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_020000) do
   create_table "api_request_logs", force: :cascade do |t|
     t.integer "triggered_by_user_id"
     t.string "endpoint", null: false
@@ -24,6 +24,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_031000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["triggered_by_user_id"], name: "index_api_request_logs_on_triggered_by_user_id"
+  end
+
+  create_table "channel_imports", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "kind", null: false
+    t.string "target", null: false
+    t.string "status", default: "queued", null: false
+    t.string "job_id"
+    t.string "result_message"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "kind", "target"], name: "index_active_channel_imports", unique: true, where: "status IN ('queued', 'running')"
+    t.index ["user_id"], name: "index_channel_imports_on_user_id"
   end
 
   create_table "channels", force: :cascade do |t|
@@ -51,6 +64,43 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_031000) do
     t.index ["user_id"], name: "index_credentials_on_user_id"
   end
 
+  create_table "developer_rate_limits", force: :cascade do |t|
+    t.integer "attempts", default: 0, null: false
+    t.datetime "window_started_at", null: false
+  end
+
+  create_table "developer_sessions", force: :cascade do |t|
+    t.string "token_digest", null: false
+    t.datetime "expires_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["token_digest"], name: "index_developer_sessions_on_token_digest", unique: true
+  end
+
+  create_table "family_profiles", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "name", null: false
+    t.integer "avatar_color", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_family_profiles_on_user_id"
+  end
+
+  create_table "family_requests", force: :cascade do |t|
+    t.string "family_name", null: false
+    t.string "contact_email", null: false
+    t.string "status", default: "pending", null: false
+    t.integer "invited_user_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["invited_user_id"], name: "index_family_requests_on_invited_user_id"
+  end
+
+  create_table "invitation_rate_limits", force: :cascade do |t|
+    t.integer "attempts", default: 0, null: false
+    t.datetime "window_started_at", null: false
+  end
+
   create_table "invite_codes", force: :cascade do |t|
     t.string "code", null: false
     t.integer "created_by_id"
@@ -60,9 +110,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_031000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "invited_user_id"
+    t.string "registration_code_digest"
+    t.datetime "registration_code_expires_at"
     t.index ["code"], name: "index_invite_codes_on_code", unique: true
     t.index ["created_by_id"], name: "index_invite_codes_on_created_by_id"
     t.index ["invited_user_id"], name: "index_invite_codes_on_invited_user_id"
+    t.index ["registration_code_digest"], name: "index_invite_codes_on_registration_code_digest", unique: true
     t.index ["used_by_id"], name: "index_invite_codes_on_used_by_id"
   end
 
@@ -72,6 +125,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_031000) do
     t.datetime "expires_at", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "family_profile_id"
+    t.datetime "parent_unlocked_until"
+    t.datetime "pin_reset_authorized_until"
+    t.index ["family_profile_id"], name: "index_login_sessions_on_family_profile_id"
     t.index ["token_digest"], name: "index_login_sessions_on_token_digest", unique: true
     t.index ["user_id"], name: "index_login_sessions_on_user_id"
   end
@@ -85,8 +142,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_031000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "user_id"
+    t.string "pending_username"
     t.index ["invite_code_id"], name: "index_passkey_challenges_on_invite_code_id"
     t.index ["user_id"], name: "index_passkey_challenges_on_user_id"
+  end
+
+  create_table "support_accesses", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "action", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_support_accesses_on_user_id"
   end
 
   create_table "user_channels", force: :cascade do |t|
@@ -110,7 +176,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_031000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "whitelist_owner_id"
+    t.string "username"
+    t.string "parent_pin_digest"
+    t.integer "pin_failures", default: 0, null: false
+    t.datetime "pin_locked_until"
     t.index ["email"], name: "index_users_on_email", unique: true
+    t.index ["username"], name: "index_users_on_username", unique: true
     t.index ["webauthn_id"], name: "index_users_on_webauthn_id", unique: true
     t.index ["whitelist_owner_id"], name: "index_users_on_whitelist_owner_id"
   end
@@ -141,13 +212,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_031000) do
   end
 
   add_foreign_key "api_request_logs", "users", column: "triggered_by_user_id"
+  add_foreign_key "channel_imports", "users"
   add_foreign_key "credentials", "users"
+  add_foreign_key "family_profiles", "users"
+  add_foreign_key "family_requests", "users", column: "invited_user_id"
   add_foreign_key "invite_codes", "users", column: "created_by_id"
   add_foreign_key "invite_codes", "users", column: "invited_user_id"
   add_foreign_key "invite_codes", "users", column: "used_by_id"
+  add_foreign_key "login_sessions", "family_profiles"
   add_foreign_key "login_sessions", "users"
   add_foreign_key "passkey_challenges", "invite_codes"
   add_foreign_key "passkey_challenges", "users"
+  add_foreign_key "support_accesses", "users"
   add_foreign_key "user_channels", "channels"
   add_foreign_key "user_channels", "users"
   add_foreign_key "users", "users", column: "whitelist_owner_id"

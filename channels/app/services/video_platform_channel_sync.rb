@@ -15,6 +15,12 @@ class VideoPlatformChannelSync
     from_channel_response(response)
   end
 
+  def by_id(id)
+    raise VideoPlatformApiClient::Error, "Invalid channel ID." unless id.is_a?(String) && id.match?(/\AUC[A-Za-z0-9_-]{22}\z/)
+
+    from_channel_response(@client.call("channels.list", { part: "snippet,contentDetails", id: id }))
+  end
+
   def from_channel_response(response, activate: true)
     raise VideoPlatformApiClient::Error, "The video platform returned incomplete channel information." unless response.is_a?(Hash)
     items = response.fetch("items")

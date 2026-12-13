@@ -1,0 +1,11 @@
+<% content_for :title, "Reset parent PIN — Channels" %>
+<main class="page narrow auth-page" data-controller="passkey"
+  data-passkey-reset-value="true"
+  data-passkey-options-url-value="<%= channels_pin_reset_options_path %>"
+  data-passkey-verify-url-value="<%= channels_pin_reset_verify_path %>">
+  <h1>Verify your passkey<span class="accent">.</span></h1>
+  <p class="subheading">Confirm the family passkey before choosing a new PIN.</p>
+  <p class="alert" role="alert" data-passkey-target="error" hidden></p>
+  <button type="button" class="primary-button" data-action="passkey#login" data-passkey-target="button">Verify passkey</button>
+  <p><%= link_to "Back to profiles", channels_profiles_path, class: "text-link" %></p>
+</main>

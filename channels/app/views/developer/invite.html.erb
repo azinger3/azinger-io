@@ -1,0 +1,14 @@
+<% content_for :title, "Family invitation — Channels" %>
+<% content_for :head do %>
+  <meta name="turbo-cache-control" content="no-cache">
+  <meta name="referrer" content="same-origin">
+<% end %>
+<main class="page narrow auth-page">
+  <h1>Invitation for <%= @family_request.family_name %><span class="accent">.</span></h1>
+  <p>Send this code privately to <%= @family_request.contact_email %>. It expires in 10 minutes.</p>
+  <p><strong><%= @registration_code %></strong></p>
+  <p>Alternatively, send this one-time link; it expires in 24 hours:</p>
+  <p><%= link_to @invite_link, @invite_link %></p>
+  <p class="disclaimer">Anyone with the code or link can register this family. Nothing is sent automatically.</p>
+  <%= link_to "Back to developer console", channels_developer_path, class: "outline-button" %>
+</main>

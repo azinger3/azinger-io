@@ -5,10 +5,13 @@ require_relative "../config/environment"
 require "rails/test_help"
 require "webauthn/fake_client"
 
+Rails.configuration.x.family_security_enabled = true
+
 module PasskeyTestHelpers
   def register_passkey(user, client: WebAuthn::FakeClient.new("http://localhost"))
     token = InviteCode.issue!(user: user, created_by: nil)
-    post channels_registration_options_path, params: { invite_token: token }, as: :json
+    username = user.username || user.email.split("@").first.gsub(/[^a-z0-9_]/, "_")
+    post channels_registration_options_path, params: { invite_token: token, username: username }, as: :json
     assert_response :success
     credential = client.create(challenge: response.parsed_body.fetch("challenge"), user_verified: true)
     post channels_registration_path, params: { credential: credential }, as: :json

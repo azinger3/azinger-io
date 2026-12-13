@@ -1,0 +1,10 @@
+<% content_for :title, "Welcome — Channels" %>
+<main class="page narrow auth-page">
+  <%= image_tag "/channels/channels-assets/mark.svg", alt: "", width: 52, height: 52 %>
+  <p class="eyebrow">A LITTLE CORNER FOR YOUR FAMILY</p>
+  <h1>Welcome to Channels<span class="accent">.</span></h1>
+  <p class="subheading">Install Channels for a focused family watching experience.</p>
+  <p>In Chrome, choose More → Cast, save, and share → Install page as app. Open the installed app to sign in or register.</p>
+  <p><%= link_to "Continue in browser", channels_login_path, class: "primary-button" %></p>
+  <p><%= link_to "Request a family invitation", channels_request_path, class: "text-link" %></p>
+</main>

@@ -2,6 +2,8 @@ require "test_helper"
 require "tmpdir"
 
 class LocalPreviewTest < ActionDispatch::IntegrationTest
+  include ActiveJob::TestHelper
+
   setup do
     host! "localhost"
     @user = User.create!(email: "testparentuser@example.invalid", display_name: "testparentuser", admin: true)
@@ -10,16 +12,18 @@ class LocalPreviewTest < ActionDispatch::IntegrationTest
     Video.create!(channel: @channel, title: "A sample episode", is_short: false)
     Video.create!(channel: @channel, title: "A sample short", is_short: true)
     register_passkey(@user)
+    post channels_pin_setup_path, params: { parent_pin: "1234", parent_pin_confirmation: "1234" }
+    assert_redirected_to channels_settings_path
   end
 
   test "watcher shows subscribed videos and filters by channel" do
-    get channels_path
+    get channels_watch_path
     assert_response :success
     assert_select "h1", /Good to see you/
     assert_select ".video-card", count: 2
     assert_select '[data-controller="player"][data-player-base-url-value="https://player.example/embed"]'
     assert_select 'dialog.player-dialog[aria-labelledby="player-title"] .player-header > button:first-child[aria-label="Close player"]'
-    get channels_path(channel: @channel.id)
+    get channels_watch_path(channel: @channel.id)
     assert_response :success
     assert_select ".video-card", count: 2
   end
@@ -29,7 +33,7 @@ class LocalPreviewTest < ActionDispatch::IntegrationTest
     previous_path = Rails.configuration.x.appconfig_path
     Dir.mktmpdir do |root|
       Rails.configuration.x.appconfig_path = File.join(root, "appconfig.env")
-      get channels_path
+      get channels_watch_path
       assert_response :success
       assert_select '[role="alert"]', /VIDEO_PLATFORM_PLAYER_BASE_URL is missing/
       assert_select '[data-controller="player"]:not([data-player-base-url-value])'
@@ -44,10 +48,43 @@ class LocalPreviewTest < ActionDispatch::IntegrationTest
     patch channels_settings_path, params: { channel_ids: [] }
     assert_redirected_to channels_settings_path
     assert_not @subscription.reload.active?
-    get channels_path
+    get channels_watch_path
     assert_select ".video-card", count: 0
     patch channels_settings_path, params: { channel_ids: [ @channel.id ] }
     assert @subscription.reload.active?
+  end
+
+  test "suggested channel handles match without regard to case" do
+    channel = Channel.create!(video_platform_channel_id: "case-test", title: "Test suggestion", handle: "@benazelart")
+    subscription = UserChannel.create!(user: @user, channel: channel, active: true)
+    get channels_settings_path
+    assert_select ".history-row", text: /@BenAzelart/ do
+      assert_select "form", count: 0
+    end
+
+    subscription.update!(active: false)
+    get channels_settings_path
+    assert_select ".history-row", text: /@BenAzelart/ do
+      assert_select "form[action=?]", channels_add_suggestion_path(channel)
+    end
+    post channels_add_suggestion_path(channel)
+    assert_redirected_to channels_settings_path
+    assert subscription.reload.active?
+    assert_empty ChannelImport.all
+  end
+
+  test "settings and tools use the unblocked paths for navigation and forms" do
+    get channels_watch_path
+    assert_select 'a[href="/channels/preferences"]'
+    get "/channels/preferences"
+    assert_response :success
+    assert_select 'form[action="/channels/preferences"]'
+    assert_select 'form[action="/channels/preferences/channels"]'
+    assert_select 'form[action="/channels/preferences/search"]'
+    assert_select 'a[href="/channels/tools"]'
+    get "/channels/tools"
+    assert_response :success
+    assert_select 'form[action="/channels/tools/request"]'
   end
 
   test "local preview rejects non-loopback clients and non-local hosts" do
@@ -61,7 +98,7 @@ class LocalPreviewTest < ActionDispatch::IntegrationTest
   test "admin preview shows access management" do
     get channels_admin_path
     assert_response :success
-    assert_select "h2", /Household & access/
+    assert_select "h2", /Request collection/
     assert_select 'form[data-video-platform-form-base-url-value="https://video-platform.example/api/v3"]'
   end
 
@@ -83,7 +120,7 @@ class LocalPreviewTest < ActionDispatch::IntegrationTest
     assert_select 'input[name="video_platform[channelId]"][value="UCNWnkblY5_kmf4OQ9l0LgnA"]'
     assert_select 'input[name="video_platform[q]"][value="Braves"]'
 
-    log = ApiRequestLog.create!(endpoint: "channels.list", query_params: { "part" => "snippet", "id" => "channel-id" })
+    log = ApiRequestLog.create!(triggered_by_user: @user, endpoint: "channels.list", query_params: { "part" => "snippet", "id" => "channel-id" })
     get channels_admin_path(replay: log.id)
     assert_select 'input[name="video_platform[forHandle]"]' do |inputs|
       assert_equal "", inputs.first["value"].to_s
@@ -151,8 +188,9 @@ class LocalPreviewTest < ActionDispatch::IntegrationTest
     %w[VIDEO_PLATFORM_API_KEY YOUTUBE_API_KEY].each { |key| ENV[key] = previous_keys[key] }
   end
 
-  test "admin tools reject non-admin preview users" do
-    @user.update!(admin: false)
+  test "admin tools reject a watcher profile" do
+    profile = @user.family_profiles.create!(name: "Watcher")
+    post channels_select_profile_path(profile)
     get channels_admin_path
     assert_response :not_found
     post channels_video_platform_request_path
@@ -162,18 +200,69 @@ class LocalPreviewTest < ActionDispatch::IntegrationTest
   test "adding an invalid channel displays an error without importing" do
     previous = ENV["VIDEO_PLATFORM_API_KEY"]
     ENV["VIDEO_PLATFORM_API_KEY"] = "fake-key"
-    post channels_add_channel_path, params: { handle: "https://example.com" }
-    assert_redirected_to channels_settings_path
+    perform_enqueued_jobs { post channels_add_channel_path, params: { handle: "https://example.com" } }
+    assert_redirected_to channels_import_status_path(ChannelImport.last)
     follow_redirect!
     assert_select "[role=alert]", /Enter a video platform handle/
   ensure
     ENV["VIDEO_PLATFORM_API_KEY"] = previous
   end
 
+  test "channel imports run in the background and duplicate submissions share progress" do
+    assert_enqueued_jobs 1, only: ChannelImportJob do
+      post channels_add_channel_path, params: { handle: "@example" }
+    end
+    import = ChannelImport.last
+    assert_redirected_to channels_import_status_path(import)
+    assert_equal "queued", import.status
+    assert_no_enqueued_jobs only: ChannelImportJob do
+      post channels_add_channel_path, params: { handle: "@example" }
+    end
+    assert_redirected_to channels_import_status_path(import)
+    get channels_import_status_path(import)
+    assert_select 'meta[http-equiv="refresh"][content="3"]'
+    assert_select '[role="status"]', /Importing/
+    sync = Object.new
+    sync.define_singleton_method(:by_handle) { |_| Channel.create!(video_platform_channel_id: "job-test", title: "Test channel") }
+    original_new = VideoPlatformChannelSync.method(:new)
+    VideoPlatformChannelSync.singleton_class.define_method(:new) { |**| sync }
+    perform_enqueued_jobs
+    assert_equal "succeeded", import.reload.status
+    get channels_import_status_path(import)
+    assert_select '[role="status"]', /Synced Test channel/
+    get channels_settings_path
+    assert_select "a[href=?]", channels_import_status_path(import)
+  ensure
+    VideoPlatformChannelSync.singleton_class.define_method(:new, original_new) if original_new
+  end
+
+  test "channel import status is private to the family" do
+    other = User.create!(email: "other@example.invalid", display_name: "Other", admin: true)
+    import = ChannelImport.create!(user: other, kind: "handle", target: "@other")
+    get channels_import_status_path(import)
+    assert_response :not_found
+  end
+
+  test "an enqueue failure is visible and permits another attempt" do
+    job = Object.new
+    job.define_singleton_method(:job_id) { "failed-job" }
+    job.define_singleton_method(:enqueue) { raise SolidQueue::Job::EnqueueError, "Queue unavailable" }
+    original_new = ChannelImportJob.method(:new)
+    ChannelImportJob.singleton_class.define_method(:new) { |*| job }
+    post channels_add_channel_path, params: { handle: "@example" }
+    assert_redirected_to channels_settings_path
+    follow_redirect!
+    assert_select '[role="alert"]', /Could not start the import/
+    assert_equal "failed", ChannelImport.last.status
+    assert_not ChannelImport.where(status: %w[queued running]).exists?
+  ensure
+    ChannelImportJob.singleton_class.define_method(:new, original_new) if original_new
+  end
+
   test "pwa manifest stays under channels" do
     get channels_manifest_path
     assert_response :success
-    assert_equal "/channels", response.parsed_body.fetch("start_url")
+    assert_equal "/channels/login", response.parsed_body.fetch("start_url")
     assert_equal "/channels", response.parsed_body.fetch("scope")
     response.parsed_body.fetch("icons").each do |icon|
       path = Rails.root.join("public", icon.fetch("src").delete_prefix("/"))

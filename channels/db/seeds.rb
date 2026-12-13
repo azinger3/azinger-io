@@ -25,6 +25,8 @@ if Rails.env.development?
     end
     kid = User.find_or_initialize_by(email: "testkiduser@example.invalid")
     kid.update!(display_name: "testkiduser", admin: false, whitelist_owner: user)
+    user.update!(username: "testparentuser") if user.username.blank?
+    user.family_profiles.find_or_create_by!(name: kid.display_name)
   end
 
   user = User.find_by!(email: "testparentuser@example.invalid")

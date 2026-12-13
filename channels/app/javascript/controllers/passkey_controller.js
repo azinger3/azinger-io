@@ -1,14 +1,15 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["account", "button", "error"]
-  static values = { optionsUrl: String, verifyUrl: String }
+  static targets = ["username", "button", "error", "inviteCode"]
+  static values = { optionsUrl: String, verifyUrl: String, reset: Boolean }
 
   async login() {
     await this.run(false)
   }
 
-  async register() {
+  async register(event) {
+    event.preventDefault()
     await this.run(true)
   }
 
@@ -17,11 +18,13 @@ export default class extends Controller {
     this.buttonTarget.disabled = true
     try {
       if (!window.PublicKeyCredential || !PublicKeyCredential.parseCreationOptionsFromJSON || !PublicKeyCredential.parseRequestOptionsFromJSON) {
-        throw new Error("This browser does not support passkeys. Use a current browser on localhost.")
+        throw new Error("This browser does not support passkeys. Use a current browser over HTTPS.")
       }
       const token = window.location.hash.slice(1)
-      if (registration && !token) throw new Error("Open a valid invitation link to register.")
-      const options = await this.post(this.optionsUrlValue, registration ? { invite_token: token } : { user_id: this.accountTarget.value })
+      const code = registration ? this.inviteCodeTarget.value.trim() : null
+      if (registration && !token && !/^[0-9]{4}$/.test(code)) throw new Error("Enter the four-digit invitation code.")
+      const username = this.hasUsernameTarget ? this.usernameTarget.value.trim() : ""
+      const options = await this.post(this.optionsUrlValue, registration ? { invite_token: token, invite_code: code, username } : (this.resetValue ? {} : { username }))
       const publicKey = registration
         ? PublicKeyCredential.parseCreationOptionsFromJSON(options)
         : PublicKeyCredential.parseRequestOptionsFromJSON(options)
@@ -32,7 +35,9 @@ export default class extends Controller {
       const result = await this.post(this.verifyUrlValue, { credential: credential.toJSON() })
       window.location.assign(result.redirect)
     } catch (error) {
-      this.errorTarget.textContent = error.message || "Passkey operation failed. Please try again."
+      this.errorTarget.textContent = error.name === "NotAllowedError"
+        ? "Passkey request cancelled or no matching passkey was available. Check the selected account and Chrome profile, and allow Chrome access to Apple Passwords."
+        : error.message || "Passkey operation failed. Please try again."
       this.errorTarget.hidden = false
       this.buttonTarget.disabled = false
     }

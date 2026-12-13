@@ -124,6 +124,13 @@ input:focus-visible {
   font-weight: 700;
 }
 
+.profile-choice {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
 .sign-out {
   padding: 0;
   border: 0;
@@ -616,6 +623,7 @@ li+li {
 }
 
 input[type="text"],
+input[type="email"],
 select {
   max-width: 100%;
   padding: 11px 12px;
@@ -623,6 +631,36 @@ select {
   border-radius: 8px;
   background: #101117;
   color: #f5f3f5;
+}
+
+.auth-form {
+  max-width: 440px;
+  padding-top: 24px;
+}
+
+.auth-form + p {
+  margin-top: 24px;
+}
+
+.auth-field {
+  display: grid;
+  gap: 7px;
+  margin-bottom: 16px;
+}
+
+.auth-field input {
+  width: 100%;
+  min-width: 0;
+  height: 56px;
+  padding: 0 16px;
+  border: 1px solid #494b58;
+  border-radius: 8px;
+  background: #101117;
+  color: #f5f3f5;
+}
+
+.auth-field input::placeholder {
+  color: #a4a4b0;
 }
 
 .api-grid {

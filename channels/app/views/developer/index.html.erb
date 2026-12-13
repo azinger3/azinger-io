@@ -1,0 +1,23 @@
+<% content_for :title, "Developer console — Channels" %>
+<main class="page narrow auth-page">
+  <h1>Developer console<span class="accent">.</span></h1>
+  <p class="subheading">Review family requests and inspect a read-only family view.</p>
+  <% if alert %><p class="alert" role="alert"><%= alert %></p><% end %>
+  <%= button_to "Sign out", channels_developer_logout_path, method: :delete, class: "outline-button", form: { data: { turbo: false } } %>
+  <section class="settings-card">
+    <h2>Family requests</h2>
+    <% @requests.each do |family_request| %>
+      <div class="history-row">
+        <span><strong><%= family_request.family_name %></strong> · <%= family_request.contact_email %> · <%= family_request.status %></span>
+        <%= button_to "Create invitation", channels_developer_invite_path(family_request), class: "outline-button", form: { data: { turbo: false } } %>
+      </div>
+    <% end %>
+    <% if @requests.empty? %><p>No requests yet.</p><% end %>
+  </section>
+  <section class="settings-card">
+    <h2>Families</h2>
+    <% @families.each do |family| %>
+      <div class="history-row"><span><%= family.display_name %></span><%= link_to "Open read-only view", channels_developer_family_path(family) %></div>
+    <% end %>
+  </section>
+</main>

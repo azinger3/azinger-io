@@ -1,10 +1,10 @@
-<% content_for :title, "Admin preview — Channels" %>
+<% content_for :title, "Admin console — Channels" %>
 <%= render "header" %>
 <main class="page admin-page">
   <%= link_to "← Back to settings", channels_settings_path, class: "back-link" %>
-  <p class="eyebrow"><span class="sparkle">✦</span> LOCAL PREVIEW ONLY</p>
+  <p class="eyebrow"><span class="sparkle">✦</span> <%= Rails.env.production? ? "FAMILY PREVIEW" : "LOCAL PREVIEW ONLY" %></p>
   <h1>Admin console<span class="accent">.</span></h1>
-  <p class="subheading">Inspect video platform requests and sync your preview library.</p>
+  <p class="subheading">Inspect video platform requests and sync your library.</p>
   <% if notice %><p class="notice" role="status"><%= notice %></p><% end %>
   <% if alert %><p class="alert" role="alert"><%= alert %></p><% end %>
   <section class="settings-card request-workspace" aria-label="Video platform requests">
@@ -78,13 +78,5 @@
       <div class="history-row"><span><%= channel.title %></span><%= button_to "Sync now", channels_sync_channel_path(channel), class: "outline-button" %></div>
     <% end %>
     <% if @cached_channels.empty? %><p>No channels have been imported yet.</p><% end %>
-  </section>
-  <section class="settings-card">
-    <div class="card-heading"><span class="card-icon lavender">◉</span><div><h2>Household &amp; access</h2><p>Invite a watcher to register with a passkey.</p></div></div>
-    <% @invitees.each do |invitee| %>
-      <div class="history-row"><span><%= invitee.display_name %></span><%= button_to "Create invitation", channels_invitations_path(user_id: invitee.id), class: "outline-button", form: { data: { turbo: false } } %></div>
-    <% end %>
-    <% if @invitees.empty? %><p>No unregistered watcher accounts.</p><% end %>
-    <p>Invitations expire after 24 hours. Recovery and production security are not implemented.</p>
   </section>
 </main>

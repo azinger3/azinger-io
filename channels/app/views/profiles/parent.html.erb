@@ -1,0 +1,15 @@
+<% content_for :title, "Parent PIN — Channels" %>
+<main class="page narrow auth-page">
+  <h1>Parent PIN<span class="accent">.</span></h1>
+  <p class="subheading">Enter your four-digit PIN to open parent mode.</p>
+  <% if alert %><p class="alert" role="alert"><%= alert %></p><% end %>
+  <%= form_with url: channels_unlock_parent_path, class: "auth-form" do %>
+    <div class="auth-field">
+      <%= label_tag :parent_pin, "Parent PIN" %>
+      <%= password_field_tag :parent_pin, nil, inputmode: "numeric", pattern: "[0-9]{4}", maxlength: 4, required: true, autocomplete: "off", placeholder: "Four-digit PIN" %>
+    </div>
+    <%= submit_tag "Unlock parent mode", class: "primary-button" %>
+  <% end %>
+  <p><%= link_to "Back to profiles", channels_profiles_path, class: "text-link" %></p>
+  <p><%= link_to "Forgot PIN? Verify your passkey", channels_pin_reset_path, class: "text-link" %></p>
+</main>

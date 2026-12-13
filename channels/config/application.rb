@@ -10,6 +10,8 @@ module Channels
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults 8.1
+    config.assets.prefix = "/channels/assets"
+    config.x.family_security_enabled = ENV["CHANNELS_FAMILY_SECURITY_ENABLED"] == "true"
     data_root = ENV.fetch("CHANNELS_DATA_ROOT", File.join(Dir.home, "azinger.io", "channels"))
     secrets_dir = ENV.fetch("CHANNELS_SECRETS_DIR", File.join(data_root, "secrets"))
     config.credentials.content_path = File.join(secrets_dir, "credentials.yml.enc")

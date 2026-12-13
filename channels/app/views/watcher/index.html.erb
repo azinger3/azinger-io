@@ -15,14 +15,14 @@
     <section class="channel-section" aria-labelledby="channels-heading">
       <div class="section-heading">
         <div><p class="eyebrow muted">YOUR FAVORITES</p><h2 id="channels-heading">Your channels</h2></div>
-        <% if @user.admin? %><%= link_to "Manage channels ↗", channels_settings_path, class: "text-link" %><% end %>
+        <% if parent_mode? %><%= link_to "Manage channels ↗", channels_settings_path, class: "text-link" %><% end %>
       <% end %>
       <div class="channel-list">
-        <%= link_to channels_path, class: "channel-item #{'selected' unless @selected_channel}" do %>
+        <%= link_to channels_watch_path, class: "channel-item #{'selected' unless @selected_channel}" do %>
           <span class="channel-avatar all-avatar">✳</span><span>All channels</span>
         <% end %>
         <% @channels.each do |channel| %>
-          <%= link_to channels_path(channel: channel.id), class: "channel-item #{'selected' if @selected_channel == channel}" do %>
+          <%= link_to channels_watch_path(channel: channel.id), class: "channel-item #{'selected' if @selected_channel == channel}" do %>
             <span class="channel-avatar color-<%= channel.id % 5 %>"><% if channel_avatar_url(channel) %><%= image_tag channel_avatar_url(channel), alt: "", loading: "lazy", referrerpolicy: "no-referrer" %><% else %><%= channel.title.first %><% end %></span><span><%= channel.title %></span>
           <% end %>
         <% end %>
@@ -30,7 +30,7 @@
     </section>
 
     <section class="shelf" aria-labelledby="shorts-heading">
-      <div class="section-heading"><div><p class="eyebrow muted">A LITTLE SOMETHING</p><h2 id="shorts-heading">Short & sweet <span class="heading-sparkle">✦</span></h2></div><span class="section-hint">Quick little discoveries</span></div>
+      <div class="section-heading"><div><p class="eyebrow muted">A LITTLE SOMETHING</p><h2 id="shorts-heading">Shorties <span class="heading-sparkle">✦</span></h2></div><span class="section-hint">Quick little discoveries</span></div>
       <div class="shorts-row">
         <%= render partial: "video", collection: @shorts %>
         <% if @shorts.empty? %><p class="empty-state">No short videos here yet. Try another channel or update your settings.</p><% end %>

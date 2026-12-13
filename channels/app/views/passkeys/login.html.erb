@@ -1,18 +1,48 @@
 <% content_for :title, "Sign in — Channels" %>
+<% if family_security_enabled? %>
 <main class="page narrow auth-page" data-controller="passkey"
   data-passkey-options-url-value="<%= channels_login_options_path %>"
   data-passkey-verify-url-value="<%= channels_passkey_login_path %>">
-  <%= image_tag "/channels-assets/mark.svg", alt: "", width: 52, height: 52 %>
-  <p class="eyebrow">LOCAL PREVIEW</p>
+  <%= image_tag "/channels/channels-assets/mark.svg", alt: "", width: 52, height: 52 %>
+  <p class="eyebrow"><%= Rails.env.production? ? "FAMILY PREVIEW" : "LOCAL PREVIEW" %></p>
   <h1>Welcome back<span class="accent">.</span></h1>
   <p class="subheading">Sign in with your Channels passkey. No password needed.</p>
-  <% if @accounts.any? %>
-    <%= label_tag :account, "Account" %>
-    <%= select_tag :account, options_from_collection_for_select(@accounts, :id, :display_name), data: { passkey_target: "account" } %>
-  <% else %>
-    <p class="disclaimer">No passkeys have been registered yet.</p>
-  <% end %>
-  <p class="alert" role="alert" data-passkey-target="error" hidden></p>
-  <button type="button" class="primary-button" data-action="passkey#login" data-passkey-target="button" <%= "disabled" if @accounts.empty? %>>Sign in with a passkey</button>
-  <p class="disclaimer">New here? Ask the parent for an invitation link.</p>
+  <% if notice %><p class="notice" role="status"><%= notice %></p><% end %>
+  <div class="auth-form">
+    <div class="auth-field">
+      <%= label_tag :username, "Username" %>
+      <%= text_field_tag :username, nil, maxlength: 30, autocomplete: "username webauthn", placeholder: "Your username", data: { passkey_target: "username" } %>
+    </div>
+    <p class="alert" role="alert" data-passkey-target="error" hidden></p>
+    <button type="button" class="primary-button" data-action="passkey#login" data-passkey-target="button">Sign in with a passkey</button>
+  </div>
+  <p><%= link_to "Register with an invitation code", channels_register_path, class: "text-link" %></p>
+  <p><%= link_to "Request an invitation", channels_request_path, class: "text-link" %></p>
+  <p><%= link_to "Developer access", channels_developer_login_path, class: "text-link" %></p>
+  <details>
+    <summary>Install or troubleshoot passkeys</summary>
+    <p class="disclaimer">To install in Chrome, open its menu → Cast, save, and share → Install page as app. Then open the app and select Register.</p>
+    <p class="disclaimer">On a Mac, use the same Chrome profile and account as when you created your passkey. For Apple Passwords, sign in to iCloud and allow Chrome access when macOS asks.</p>
+  </details>
 </main>
+<% else %>
+<main class="page narrow auth-page">
+  <%= image_tag "/channels/channels-assets/mark.svg", alt: "", width: 52, height: 52 %>
+  <p class="eyebrow"><%= Rails.env.production? ? "FAMILY PREVIEW" : "LOCAL PREVIEW" %></p>
+  <h1>Welcome back<span class="accent">.</span></h1>
+  <p class="subheading">Sign in with your family username.</p>
+  <p class="disclaimer">Preview: anyone who knows your username can access your family and its settings.</p>
+  <% if notice %><p class="notice" role="status"><%= notice %></p><% end %>
+  <% if alert %><p class="alert" role="alert"><%= alert %></p><% end %>
+  <%= form_with url: channels_login_path, class: "auth-form", data: { turbo: false } do %>
+    <div class="auth-field">
+      <%= label_tag :username, "Username" %>
+      <%= text_field_tag :username, nil, maxlength: 30, required: true, autocomplete: "username", placeholder: "Your username" %>
+    </div>
+    <%= submit_tag "Sign in", class: "primary-button" %>
+  <% end %>
+  <p><%= link_to "Register with an invitation code", channels_register_path, class: "text-link" %></p>
+  <p><%= link_to "Request an invitation", channels_request_path, class: "text-link" %></p>
+  <p><%= link_to "Developer access", channels_developer_login_path, class: "text-link" %></p>
+</main>
+<% end %>

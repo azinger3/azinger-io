@@ -1,0 +1,20 @@
+<% content_for :title, "Family support — Channels" %>
+<main class="page narrow auth-page">
+  <p class="eyebrow">DEVELOPER SUPPORT · READ ONLY</p>
+  <h1><%= @family.display_name %><span class="accent">.</span></h1>
+  <p class="subheading">This support view is recorded. It cannot change the family’s settings.</p>
+  <section class="settings-card">
+    <h2>Who’s watching?</h2>
+    <p>Parent: <%= @family.display_name %></p>
+    <% @profiles.each do |profile| %><p>Watcher: <%= profile.name %></p><% end %>
+  </section>
+  <section class="settings-card">
+    <h2>Channels</h2>
+    <% @subscriptions.each do |subscription| %><p><%= subscription.channel.title %> · <%= subscription.active? ? "visible" : "hidden" %></p><% end %>
+  </section>
+  <section class="settings-card">
+    <h2>Visible videos</h2>
+    <% @videos.each do |video| %><p><%= video.title %></p><% end %>
+  </section>
+  <%= link_to "Back to developer console", channels_developer_path, class: "outline-button" %>
+</main>
