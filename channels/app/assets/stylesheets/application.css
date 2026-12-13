@@ -404,9 +404,21 @@ h1 {
 }
 
 .video-title {
+  display: -webkit-box;
+  overflow: hidden;
   margin-top: 11px;
   font-size: 13px;
   font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.video-age {
+  margin-top: 5px;
+  color: #92929e;
+  font-size: 11px;
   line-height: 1.4;
 }
 

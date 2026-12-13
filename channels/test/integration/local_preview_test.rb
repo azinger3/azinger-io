@@ -30,6 +30,21 @@ class LocalPreviewTest < ActionDispatch::IntegrationTest
     assert_select ".video-card", count: 2
   end
 
+  test "video cards show publish age in hours, days, months, and years" do
+    video = Video.find_by!(title: "A sample episode")
+
+    {
+      4.hours.ago => /hours ago/,
+      5.days.ago => /days ago/,
+      2.months.ago => /months ago/,
+      2.years.ago => /years ago/
+    }.each do |published_at, age|
+      video.update!(published_at: published_at)
+      get channels_watch_path
+      assert_select ".video-age[datetime=?]", published_at.iso8601, text: age
+    end
+  end
+
   test "Shorts use unletterboxed YouTube thumbnails while other images retain their URLs" do
     short = Video.find_by!(title: "A sample short")
     episode = Video.find_by!(title: "A sample episode")

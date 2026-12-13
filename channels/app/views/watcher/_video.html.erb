@@ -15,5 +15,8 @@
     <% end %>
   </span>
   <span class="video-title"><%= video.title %></span>
+  <% if video.published_at %>
+    <time class="video-age" datetime="<%= video.published_at.iso8601 %>"><%= time_ago_in_words(video.published_at) %> ago</time>
+  <% end %>
   <span class="video-channel"><%= video.channel.title %><% if video.video_platform_video_id.blank? %> <span aria-hidden="true">·</span> Sample<% end %></span>
 </button>
