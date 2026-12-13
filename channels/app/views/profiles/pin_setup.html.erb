@@ -5,11 +5,11 @@
   <p class="disclaimer">Keep your PIN safe. PIN reset is not available.</p>
   <% if alert %><p class="alert" role="alert"><%= alert %></p><% end %>
   <%= form_with url: channels_pin_setup_path, class: "auth-form" do %>
-    <div class="auth-field">
+    <div class="auth-field floating-field">
       <%= label_tag :parent_pin, "Parent PIN" %>
       <%= password_field_tag :parent_pin, nil, inputmode: "numeric", pattern: "[0-9]{4}", maxlength: 4, required: true, autocomplete: "new-password", placeholder: "Four-digit PIN" %>
     </div>
-    <div class="auth-field">
+    <div class="auth-field floating-field">
       <%= label_tag :parent_pin_confirmation, "Confirm PIN" %>
       <%= password_field_tag :parent_pin_confirmation, nil, inputmode: "numeric", pattern: "[0-9]{4}", maxlength: 4, required: true, autocomplete: "new-password", placeholder: "Re-enter your PIN" %>
     </div>

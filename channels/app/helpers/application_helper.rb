@@ -1,4 +1,8 @@
 module ApplicationHelper
+  def environment_label
+    Rails.env.production? ? "FAMILY FIRST" : "LOCAL PREVIEW"
+  end
+
   def pretty_api_response(body)
     JSON.pretty_generate(JSON.parse(body.to_s))
   rescue JSON::ParserError

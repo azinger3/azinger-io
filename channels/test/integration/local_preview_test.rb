@@ -95,6 +95,18 @@ class LocalPreviewTest < ActionDispatch::IntegrationTest
     assert @subscription.reload.active?
   end
 
+  test "settings and request fields retain their labels and placeholders" do
+    get channels_settings_path
+    assert_select '.floating-field label[for="family_profile_name"]', text: "Watcher name"
+    assert_select '.floating-field input#family_profile_name[placeholder="Watcher name"]'
+    assert_select '.floating-field label[for="q"]', text: "Search channels"
+    assert_select '.floating-field input#handle[aria-describedby="channel-handle-hint"]'
+
+    get channels_admin_path
+    assert_select '.floating-field[data-field="forHandle"] label[for="video_platform_forHandle"]', text: "Handle"
+    assert_select '.floating-field[data-field="forHandle"] input#video_platform_forHandle[placeholder="Handle"]'
+  end
+
   test "suggested channel handles match without regard to case" do
     channel = Channel.create!(video_platform_channel_id: "case-test", title: "Test suggestion", handle: "@benazelart")
     subscription = UserChannel.create!(user: @user, channel: channel, active: true)

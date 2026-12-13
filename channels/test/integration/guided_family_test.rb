@@ -177,6 +177,8 @@ class GuidedFamilyTest < ActionDispatch::IntegrationTest
     post channels_request_path, params: { family_request: { family_name: "", contact_email: "bad" } }
     assert_response :unprocessable_entity
     assert_equal 0, FamilyRequest.count
+    assert_select '.floating-field label[for="family_request_contact_email"]', text: "Parent email"
+    assert_select '.floating-field input#family_request_contact_email[placeholder="Parent email"][value="bad"]'
     previous_path = Rails.configuration.x.keyvault_path
     ENV.delete("RJVCA_USER")
     ENV.delete("RJVCA_PASS")

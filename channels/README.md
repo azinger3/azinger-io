@@ -33,8 +33,11 @@ development.
 
 For the local preview, use `localhost` or `127.0.0.1`; other devices cannot
 reach the local preview.
-In production, use `https://azinger.io/channels`. At `/channels`, install the app
-using the Chrome menu → Cast, save, and share → Install page as app. Open the installed app and
+In production, use `https://azinger.io/channels`. At `/channels`, follow the
+installation steps for your device: on Android use Chrome's **Install app**
+or **Add to Home screen** menu, on iPhone use Safari's **Share → Add to Home
+Screen**, or on desktop use Chrome's install icon or **Cast, save, and share →
+Install page as app** menu. Open the installed app and
 choose **Request an invitation**. Submit a family name and contact email; the
 developer reviews requests and sends invitation codes manually.
 

@@ -15,6 +15,25 @@ class ProductionOriginTest < ActionDispatch::IntegrationTest
     Rails.cache = @previous_cache
   end
 
+  test "production pages show family first" do
+    [ channels_path, channels_login_path, channels_register_path ].each do |path|
+      get path
+      assert_response :success
+      assert_select ".eyebrow", text: "FAMILY FIRST"
+      assert_select ".eyebrow", text: /FAMILY PREVIEW/, count: 0
+    end
+
+    previous_security = Rails.configuration.x.family_security_enabled
+    Rails.configuration.x.family_security_enabled = false
+    [ channels_login_path, channels_register_path ].each do |path|
+      get path
+      assert_select ".eyebrow", text: "FAMILY FIRST"
+      assert_no_match(/Anyone who knows your username/, response.body)
+    end
+  ensure
+    Rails.configuration.x.family_security_enabled = previous_security unless previous_security.nil?
+  end
+
   test "public origin accepts passkeys and rejects a different origin" do
     parent = User.create!(email: "public@example.invalid", username: "publicparent", display_name: "Parent", admin: true)
     token = InviteCode.issue!(user: parent, created_by: nil)
@@ -30,6 +49,15 @@ class ProductionOriginTest < ActionDispatch::IntegrationTest
     assertion = client.get(challenge: response.parsed_body.fetch("challenge"), user_verified: true)
     post channels_passkey_login_path, params: { credential: assertion }, as: :json
     assert_response :success
+
+    post channels_pin_setup_path, params: { parent_pin: "2480", parent_pin_confirmation: "2480" }
+    get channels_watch_path
+    assert_response :success
+    assert_select ".preview-label", text: "FAMILY FIRST"
+    get channels_admin_path
+    assert_response :success
+    assert_select ".preview-label", text: "FAMILY FIRST"
+    assert_select ".admin-page .eyebrow", /FAMILY FIRST/
 
     other = User.create!(email: "other@example.invalid", username: "otherparent", display_name: "Other", admin: true)
     other_token = InviteCode.issue!(user: other, created_by: nil)

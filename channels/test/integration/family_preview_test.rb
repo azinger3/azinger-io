@@ -17,6 +17,23 @@ class FamilyPreviewTest < ActionDispatch::IntegrationTest
     ENV["RJVCA_PASS"] = @previous_password
   end
 
+  test "sign in and registration fields retain labels and visible hints" do
+    get channels_login_path
+    assert_select '.sign-in-page .welcome-brand img[src="/channels/channels-assets/mark.svg"]'
+    assert_select '.sign-in-page .welcome-brand', /channels/i
+    assert_select '.sign-in-page h1', text: "Welcome back. Sign in with your family username."
+    assert_select '.sign-in-page .eyebrow', text: "LOCAL PREVIEW"
+    assert_no_match(/Anyone who knows your username/, response.body)
+    assert_select 'a[href=?]', "#{channels_path}#install", text: "Install Channels"
+    assert_select '.floating-field label[for="username"]', text: "Username"
+    assert_select '.floating-field input#username[placeholder="Your username"]'
+
+    get channels_register_path
+    assert_select '.floating-field label[for="invite_code"]', text: "Invitation code"
+    assert_select '.floating-field input#invite_code[placeholder="Invitation code"][aria-describedby="invite-code-hint"]'
+    assert_select '#invite-code-hint', /not needed when using a link/
+  end
+
   test "developer invites a family to register and protect parent mode with a PIN" do
     post channels_request_path, params: { family_request: { family_name: "Example family", contact_email: "family@example.invalid" } }
     request_record = FamilyRequest.last

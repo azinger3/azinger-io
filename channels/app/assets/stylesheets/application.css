@@ -145,6 +145,116 @@ input:focus-visible {
   overflow-wrap: anywhere;
 }
 
+.welcome-page {
+  max-width: 860px;
+  padding: 54px 0 80px;
+  text-align: center;
+}
+
+.welcome-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 24px;
+  font: 800 30px "Outfit", sans-serif;
+  letter-spacing: -1.2px;
+}
+
+.install-guide {
+  margin-top: 36px;
+  padding: clamp(20px, 4vw, 32px);
+  border: 1px solid #494b58;
+  border-radius: 18px;
+  background: #191a23;
+  text-align: left;
+}
+
+.install-guide h2 {
+  margin: 0 0 8px;
+  font-size: 24px;
+}
+
+.install-guide > p {
+  color: #b7b7c1;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.install-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 12px;
+  margin: 22px 0;
+}
+
+.install-option {
+  padding: 16px;
+  border-radius: 10px;
+  background: #24252f;
+}
+
+.install-option h3 {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+
+.install-option p {
+  margin: 0;
+  color: #c9c9d2;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.install-option strong {
+  color: #f5f3f5;
+}
+
+.install-guide .install-next {
+  margin: 0;
+}
+
+.welcome-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px 28px;
+  margin-top: 28px;
+}
+
+.sign-in-page {
+  text-align: center;
+}
+
+.sign-in-page .welcome-brand {
+  flex-direction: column;
+  gap: 8px;
+  font-size: clamp(40px, 8vw, 52px);
+  letter-spacing: -2px;
+}
+
+.sign-in-page h1 {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.5;
+}
+
+.sign-in-page .auth-form {
+  margin: 0 auto;
+  text-align: left;
+}
+
+.sign-in-page .auth-form .primary-button {
+  width: 100%;
+}
+
+.sign-in-page .disclaimer {
+  max-width: 520px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
 .page {
   width: min(1500px, 89%);
   margin: 0 auto;
@@ -631,7 +741,7 @@ li+li {
   margin-top: 0;
 }
 
-.inline-form input[type="text"] {
+.inline-form .floating-field {
   flex: 1;
   min-width: 180px;
 }
@@ -657,24 +767,50 @@ select {
 }
 
 .auth-field {
-  display: grid;
-  gap: 7px;
   margin-bottom: 16px;
 }
 
-.auth-field input {
+.floating-field {
+  position: relative;
+  min-width: 0;
+}
+
+.floating-field input {
   width: 100%;
   min-width: 0;
   height: 56px;
-  padding: 0 16px;
+  padding: 20px 16px 4px;
   border: 1px solid #494b58;
   border-radius: 8px;
   background: #101117;
   color: #f5f3f5;
 }
 
-.auth-field input::placeholder {
+.floating-field input::placeholder {
   color: #a4a4b0;
+}
+
+.floating-field:not(:has(input:focus)):has(input:placeholder-shown) input {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.floating-field input:focus::placeholder {
+  color: transparent;
+}
+
+.floating-field label {
+  position: absolute;
+  top: 8px;
+  left: 16px;
+  color: #c9c9d2;
+  font-size: 11px;
+  line-height: 1.2;
+  pointer-events: none;
+}
+
+.floating-field:not(:has(input:focus)):has(input:placeholder-shown) label {
+  opacity: 0;
 }
 
 .api-grid {
@@ -683,14 +819,7 @@ select {
   gap: 15px;
 }
 
-.api-grid label {
-  display: grid;
-  gap: 7px;
-  color: #c9c9d2;
-  font-size: 12px;
-}
-
-.api-grid label[hidden] {
+.api-grid [data-field][hidden] {
   display: none;
 }
 

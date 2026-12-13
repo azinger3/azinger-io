@@ -14,8 +14,10 @@
       <div class="history-row"><span><%= profile.name %></span><%= button_to "Remove", channels_delete_profile_path(profile), method: :delete, class: "outline-button" %></div>
     <% end %>
     <%= form_with scope: :family_profile, url: channels_create_profile_path, class: "inline-form" do |form| %>
-      <%= form.label :name, "Watcher name" %>
-      <%= form.text_field :name, required: true, maxlength: 40 %>
+      <div class="floating-field">
+        <%= form.label :name, "Watcher name" %>
+        <%= form.text_field :name, required: true, maxlength: 40, placeholder: "Watcher name" %>
+      </div>
       <%= form.label :avatar_color, "Avatar color" %>
       <%= form.select :avatar_color, [["Purple", 0], ["Coral", 1], ["Green", 2], ["Pink", 3], ["Gold", 4]] %>
       <%= form.submit "Add watcher", class: "primary-button" %>
@@ -50,8 +52,10 @@
   <section class="settings-card">
     <h2>Find channels</h2>
     <%= form_with url: channels_search_channels_path, method: :get, class: "inline-form" do %>
-      <%= label_tag :q, "Search channels" %>
-      <%= text_field_tag :q, nil, maxlength: 100, required: true %>
+      <div class="floating-field">
+        <%= label_tag :q, "Search channels" %>
+        <%= text_field_tag :q, nil, maxlength: 100, required: true, placeholder: "Search channels" %>
+      </div>
       <%= submit_tag "Search", class: "primary-button" %>
     <% end %>
     <p class="disclaimer">Searching uses video platform API quota.</p>
@@ -60,11 +64,13 @@
   <section class="settings-card">
     <div class="card-heading"><span class="card-icon"><svg class="ui-icon" aria-hidden="true"><use href="/channels/channels-assets/ui-icons.svg#channels"></use></svg></span><div><h2>Add a video platform channel</h2><p>Import its latest public uploads by handle.</p></div></div>
     <%= form_with url: channels_add_channel_path, method: :post, class: "inline-form" do %>
-      <%= label_tag :handle, "Video platform handle", class: "sr-only" %>
-      <%= text_field_tag :handle, nil, placeholder: "@channelhandle", required: true, maxlength: 101, autocomplete: "off" %>
+      <div class="floating-field">
+        <%= label_tag :handle, "Video platform handle" %>
+        <%= text_field_tag :handle, nil, placeholder: "Video platform handle", required: true, maxlength: 101, autocomplete: "off", aria: { describedby: "channel-handle-hint" } %>
+      </div>
       <%= submit_tag "Add channel", class: "primary-button" %>
     <% end %>
-    <p class="disclaimer">Only embeddable videos appear. Importing uses your video platform API quota and checks short videos on the platform.</p>
+    <p id="channel-handle-hint" class="disclaimer">Enter a handle such as @channelhandle. Only embeddable videos appear. Importing uses your video platform API quota and checks short videos on the platform.</p>
   </section>
 
   <section class="settings-card">

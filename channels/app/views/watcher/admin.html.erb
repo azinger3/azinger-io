@@ -2,7 +2,7 @@
 <%= render "header" %>
 <main class="page admin-page">
   <%= link_to "← Back to settings", channels_settings_path, class: "back-link" %>
-  <p class="eyebrow"><span class="sparkle">✦</span> <%= Rails.env.production? ? "FAMILY PREVIEW" : "LOCAL PREVIEW ONLY" %></p>
+  <p class="eyebrow"><span class="sparkle">✦</span> <%= environment_label %></p>
   <h1>Admin console<span class="accent">.</span></h1>
   <p class="subheading">Inspect video platform requests and sync your library.</p>
   <% if notice %><p class="notice" role="status"><%= notice %></p><% end %>
@@ -34,7 +34,10 @@
           <div class="api-grid">
             <% labels = { "part" => "Part", "forHandle" => "Handle", "id" => "ID(s)", "playlistId" => "Playlist ID", "channelId" => "Channel ID", "maxResults" => "Max results", "pageToken" => "Page token", "q" => "Search query", "type" => "Search type" } %>
             <% VideoPlatformApiClient::ENDPOINTS.fetch(@active_endpoint).last.each do |key| %>
-              <label data-field="<%= key %>"><%= labels.fetch(key) %> <%= text_field_tag "video_platform[#{key}]", @request_params[key], maxlength: key == "id" ? 600 : 500 %></label>
+              <div class="floating-field" data-field="<%= key %>">
+                <%= label_tag "video_platform_#{key}", labels.fetch(key) %>
+                <%= text_field_tag "video_platform[#{key}]", @request_params[key], maxlength: key == "id" ? 600 : 500, placeholder: labels.fetch(key) %>
+              </div>
             <% end %>
           </div>
           <p class="disclaimer">Edit the examples if needed. For channels.list, use either a handle or ID(s), not both. Search has a separate limit of 100 calls per day. Counts cover only requests made by this app.</p>

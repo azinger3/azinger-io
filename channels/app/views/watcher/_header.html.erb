@@ -2,7 +2,7 @@
   <%= link_to channels_path, class: "brand", aria: { label: "Channels home" } do %>
     <%= image_tag "/channels/channels-assets/mark.svg", class: "brand-mark", alt: "", width: 40, height: 40 %><span>channels<span class="brand-dot">.</span></span>
   <% end %>
-  <span class="preview-label"><%= Rails.env.production? ? "FAMILY PREVIEW" : "LOCAL PREVIEW" %></span>
+  <span class="preview-label"><%= environment_label %></span>
   <nav class="top-actions" aria-label="Main navigation">
     <%= link_to channels_watch_path, class: current_page?(channels_watch_path) ? "nav-link current" : "nav-link" do %><svg class="ui-icon" aria-hidden="true"><use href="/channels/channels-assets/ui-icons.svg#home"></use></svg>Home<% end %>
     <% if parent_mode? %>

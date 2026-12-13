@@ -1,10 +1,35 @@
 <% content_for :title, "Welcome — Channels" %>
-<main class="page narrow auth-page">
-  <%= image_tag "/channels/channels-assets/mark.svg", alt: "", width: 52, height: 52 %>
-  <p class="eyebrow">A LITTLE CORNER FOR YOUR FAMILY</p>
+<main class="page welcome-page">
+  <div class="welcome-brand">
+    <%= image_tag "/channels/channels-assets/mark.svg", alt: "", width: 64, height: 64 %>
+    <span>channels<span class="brand-dot">.</span></span>
+  </div>
+  <p class="eyebrow"><%= Rails.env.production? ? environment_label : "A LITTLE CORNER FOR YOUR FAMILY" %></p>
   <h1>Welcome to Channels<span class="accent">.</span></h1>
-  <p class="subheading">Install Channels for a focused family watching experience.</p>
-  <p>In Chrome, choose More → Cast, save, and share → Install page as app. Open the installed app to sign in or register.</p>
-  <p><%= link_to "Continue in browser", channels_login_path, class: "primary-button" %></p>
-  <p><%= link_to "Request a family invitation", channels_request_path, class: "text-link" %></p>
+  <p class="subheading">Add Channels to your home screen or desktop for a focused family watching experience.</p>
+
+  <section class="install-guide" id="install" aria-labelledby="install-heading">
+    <h2 id="install-heading">Install Channels</h2>
+    <p>Open this page in your browser and follow the steps for your device.</p>
+    <div class="install-options">
+      <article class="install-option">
+        <h3>Android · Chrome</h3>
+        <p>Tap the three-dot menu, then choose <strong>Install app</strong> or <strong>Add to Home screen</strong>. Follow the prompts.</p>
+      </article>
+      <article class="install-option">
+        <h3>iPhone · Safari</h3>
+        <p>Tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>. If shown, turn on <strong>Open as Web App</strong>, then tap <strong>Add</strong>.</p>
+      </article>
+      <article class="install-option">
+        <h3>Desktop · Chrome</h3>
+        <p>Use the install icon in the address bar, or open the three-dot menu and choose <strong>Cast, save, and share → Install page as app</strong>.</p>
+      </article>
+    </div>
+    <p class="install-next">Then open Channels from your home screen or desktop to sign in or register.</p>
+  </section>
+
+  <div class="welcome-links">
+    <%= link_to "Continue in browser", channels_login_path, class: "text-link" %>
+    <%= link_to "Request a family invitation", channels_request_path, class: "text-link" %>
+  </div>
 </main>

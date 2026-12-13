@@ -7,7 +7,10 @@ class ChannelsAssetsTest < ActionDispatch::IntegrationTest
     get channels_login_path
     assert_response :success
     assert_select 'link[rel="stylesheet"][href^="/channels/assets/"]'
-    assert_select 'img[src="/channels/channels-assets/mark.svg"]'
+    assert_select '.sign-in-page .welcome-brand img[src="/channels/channels-assets/mark.svg"]'
+    assert_select '.sign-in-page .welcome-brand', /channels/i
+    assert_select '.sign-in-page h1', text: "Welcome back. Sign in with your Channels passkey."
+    assert_select '.sign-in-page a[href=?]', "#{channels_path}#install", text: "Install Channels"
     assert_select 'link[rel="icon"][href="/channels/icon.svg"]'
     assert_select 'link[rel="apple-touch-icon"][sizes="180x180"][href="/channels/apple-touch-icon-v2.png"]'
 
@@ -19,6 +22,18 @@ class ChannelsAssetsTest < ActionDispatch::IntegrationTest
       get "/channels/#{asset}"
       assert_response :success
     end
+  end
+
+  test "landing page emphasizes installation and retains browser access" do
+    get channels_path
+    assert_response :success
+    assert_select '.welcome-brand img[src="/channels/channels-assets/mark.svg"]'
+    assert_select '#install h2', text: "Install Channels"
+    assert_select '#install h3', text: "Android · Chrome"
+    assert_select '#install h3', text: "iPhone · Safari"
+    assert_select '#install h3', text: "Desktop · Chrome"
+    assert_select 'a[href=?]:not(.primary-button)', channels_login_path, text: "Continue in browser"
+    assert_select 'a[href=?]', channels_request_path, text: "Request a family invitation"
   end
 
   test "iPhone home screen icon is an opaque 180-pixel PNG" do

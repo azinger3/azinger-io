@@ -4,13 +4,13 @@
   <p class="subheading">Tell us how to contact a parent. Requests are reviewed manually.</p>
   <% if @family_request.errors.any? %><p class="alert" role="alert"><%= @family_request.errors.full_messages.to_sentence %></p><% end %>
   <%= form_with model: @family_request, url: channels_request_path, class: "auth-form" do |form| %>
-    <div class="auth-field">
+    <div class="auth-field floating-field">
       <%= form.label :family_name, "Family name" %>
       <%= form.text_field :family_name, required: true, maxlength: 80, placeholder: "Your family name" %>
     </div>
-    <div class="auth-field">
+    <div class="auth-field floating-field">
       <%= form.label :contact_email, "Parent email" %>
-      <%= form.email_field :contact_email, required: true, maxlength: 254, placeholder: "name@example.com" %>
+      <%= form.email_field :contact_email, required: true, maxlength: 254, placeholder: "Parent email" %>
     </div>
     <%= form.submit "Request an invitation", class: "primary-button" %>
   <% end %>
