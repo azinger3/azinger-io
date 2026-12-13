@@ -19,6 +19,9 @@ class ProductsNavigationTest < ActionDispatch::IntegrationTest
     get root_path
     assert_response :success
     assert_select "a[href=?][aria-label=?]", products_path, "Products"
+    assert_select '.grid li[title="TV"] a[href=?][aria-label=?]', "http://localhost:3003/channels", "Channels" do
+      assert_select 'span[aria-hidden="true"]', "📺"
+    end
 
     get products_path
     assert_response :success
@@ -43,6 +46,16 @@ class ProductsNavigationTest < ActionDispatch::IntegrationTest
       assert_select "p", /DoD GDisk wiping in our onsite lab/
     end
     assert_select "a[href=?]", products_path, text: /Back to Products/
+  end
+
+  test "TV links to Channels on the same origin in production" do
+    previous_env = Rails.env
+    Rails.env = "production"
+    get root_path
+    assert_response :success
+    assert_select '.grid li[title="TV"] a[href=?][aria-label=?]', "/channels", "Channels"
+  ensure
+    Rails.env = previous_env
   end
 
   test "visitors can explore automotive inventory syndication and return to products" do

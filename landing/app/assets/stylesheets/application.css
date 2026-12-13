@@ -437,6 +437,16 @@ main {
     --content-gutter: 1.25rem;
   }
 
+  .grid {
+    width: 100%;
+    max-width: 28rem;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .grid li {
+    font-size: clamp(2rem, 9vw, 3.25rem);
+  }
+
   .portfolio,
   .insights {
     padding: 1.5rem var(--content-gutter) 3rem;

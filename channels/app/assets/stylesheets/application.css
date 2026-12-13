@@ -1,7 +1,7 @@
 :root {
   color-scheme: dark;
   font-family: system-ui, sans-serif;
-  background: #101117;
+  background: #000;
   color: #f5f3f5;
   --accent: #ff5959;
   --accent-surface: #351c1e;
@@ -16,7 +16,7 @@
 body {
   margin: 0;
   min-width: 320px;
-  background: #101117;
+  background: #000;
 }
 
 a {
@@ -224,6 +224,19 @@ input:focus-visible {
 
 .sign-in-page {
   text-align: center;
+}
+
+.narrow.sign-in-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 32px 0;
+}
+
+.sign-in-content {
+  width: 100%;
+  margin: auto 0;
 }
 
 .sign-in-page .welcome-brand {

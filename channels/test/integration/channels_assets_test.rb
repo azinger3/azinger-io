@@ -13,10 +13,13 @@ class ChannelsAssetsTest < ActionDispatch::IntegrationTest
     assert_select '.sign-in-page a[href=?]', "#{channels_path}#install", text: "Install Channels"
     assert_select 'link[rel="icon"][href="/channels/icon.svg"]'
     assert_select 'link[rel="apple-touch-icon"][sizes="180x180"][href="/channels/apple-touch-icon-v2.png"]'
+    assert_select 'meta[name="theme-color"][content="#000000"]'
 
     get channels_manifest_path, as: :json
     assert_response :success
     assert_equal "/channels/login", response.parsed_body.fetch("start_url")
+    assert_equal "#000000", response.parsed_body.fetch("theme_color")
+    assert_equal "#000000", response.parsed_body.fetch("background_color")
     assert response.parsed_body.fetch("icons").all? { |icon| icon.fetch("src").start_with?("/channels/") }
     %w[icon.svg icon.png icon-192.png apple-touch-icon.png apple-touch-icon-v2.png channels-assets/mark.svg channels-assets/ui-icons.svg].each do |asset|
       get "/channels/#{asset}"

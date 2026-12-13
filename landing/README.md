@@ -50,5 +50,8 @@ if necessary. Development and production databases and logs are separate;
 the test database and `files/test/` are disposable. Follow the development
 log with `./landing-log-tail.sh development`.
 
+The TV tile opens `http://localhost:3003/channels` in development. Start the
+Channels local preview separately; in production, the tile links to `/channels`.
+
 The Cloudflare tunnel can continue to point to `localhost:3000` while the
 preview runs on port 3001.
