@@ -2,7 +2,6 @@
         data-action="click->player#open"
         data-player-id-param="<%= video.video_platform_video_id %>"
         data-player-title-param="<%= video.title %>"
-        data-player-channel-param="<%= video.channel.title %>"
         data-player-format-param="<%= video.is_short? ? "short" : "episode" %>">
   <span class="thumbnail color-<%= video.channel.id % 5 %>">
     <% if (thumbnail_url = video_thumbnail_url(video)) %>

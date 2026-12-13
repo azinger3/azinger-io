@@ -22,7 +22,9 @@ class LocalPreviewTest < ActionDispatch::IntegrationTest
     assert_select "h1", /Good to see you/
     assert_select ".video-card", count: 2
     assert_select '[data-controller="player"][data-player-base-url-value="https://player.example/embed"]'
-    assert_select 'dialog.player-dialog[aria-labelledby="player-title"] .player-header > button:first-child[aria-label="Close player"]'
+    assert_select 'dialog.player-dialog[aria-label="Now watching"] .player-header > button[aria-label="Close player"]'
+    assert_select '.player-header > *', count: 2
+    assert_select '.player-header .eyebrow', text: "NOW WATCHING"
     get channels_watch_path(channel: @channel.id)
     assert_response :success
     assert_select ".video-card", count: 2

@@ -47,9 +47,9 @@
     <footer>Made for little moments of wonder <span>✦</span></footer>
   </main>
 
-  <dialog class="player-dialog" aria-labelledby="player-title" data-player-target="dialog" data-action="click->player#backdrop keydown.esc->player#close">
+  <dialog class="player-dialog" aria-label="Now watching" data-player-target="dialog" data-action="click->player#backdrop keydown.esc->player#close">
     <div class="player-panel">
-      <div class="player-header"><button class="close-button" type="button" data-action="player#close" aria-label="Close player">×</button><div><p class="eyebrow muted">NOW WATCHING</p><h2 id="player-title" data-player-target="title"></h2><p data-player-target="channel"></p></div></div>
+      <div class="player-header"><button class="close-button" type="button" data-action="player#close" aria-label="Close player">×</button><p class="eyebrow muted">NOW WATCHING</p></div>
       <div class="player-frame" data-player-target="frame"></div>
       <button class="drawer-handle" type="button" data-action="click->player#toggleSuggestions touchstart->player#touchStart touchend->player#touchEnd" aria-expanded="false" data-player-target="handle"><span></span> More to watch</button>
       <div class="suggestions" data-player-target="suggestions" hidden></div>

@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["dialog", "title", "channel", "frame", "handle", "suggestions"]
+  static targets = ["dialog", "frame", "handle", "suggestions"]
   static values = { baseUrl: String }
 
   connect() {
@@ -23,9 +23,7 @@ export default class extends Controller {
   }
 
   open(event) {
-    const { id, title, channel, format } = event.params
-    this.titleTarget.textContent = title
-    this.channelTarget.textContent = channel
+    const { id, title, format } = event.params
     this.frameTarget.replaceChildren()
     this.suggestionsTarget.replaceChildren()
     this.suggestionsTarget.hidden = true

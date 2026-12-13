@@ -888,22 +888,14 @@ summary {
   z-index: 1;
   display: flex;
   flex: none;
-  align-items: flex-start;
+  align-items: center;
   gap: 18px;
   padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 16px max(16px, env(safe-area-inset-left));
   background: #1a1b24;
 }
 
-.player-header h2 {
+.player-header .eyebrow {
   margin: 0;
-  font-size: 20px;
-  overflow-wrap: anywhere;
-}
-
-.player-header p:last-child {
-  margin: 6px 0 0;
-  color: #aaaab5;
-  font-size: 12px;
 }
 
 .close-button {
