@@ -9,7 +9,7 @@
   <% if alert %><p class="alert" role="alert"><%= alert %></p><% end %>
 
   <section class="settings-card">
-    <div class="card-heading"><span class="card-icon"><svg class="ui-icon" aria-hidden="true"><use href="/channels/channels-assets/settings-icons.svg#channel-add"></use></svg></span><div><h2>Add a video platform channel</h2><p>Import its latest public uploads by handle.</p></div></div>
+    <div class="card-heading"><span class="card-icon"><svg class="ui-icon" aria-hidden="true"><use href="<%= asset_path("panel-icons.svg") %>#channel-add"></use></svg></span><div><h2>Add a video platform channel</h2><p>Import its latest public uploads by handle.</p></div></div>
     <%= form_with url: channels_add_channel_path, method: :post, class: "inline-form" do %>
       <div class="floating-field">
         <%= label_tag :handle, "Video platform handle" %>
@@ -36,7 +36,7 @@
     <% end %>
   </section>
   <section class="settings-card">
-    <div class="card-heading"><span class="card-icon"><svg class="ui-icon" aria-hidden="true"><use href="/channels/channels-assets/settings-icons.svg#search"></use></svg></span><div><h2>Find channels</h2></div></div>
+    <div class="card-heading"><span class="card-icon"><svg class="ui-icon" aria-hidden="true"><use href="<%= asset_path("panel-icons.svg") %>#search"></use></svg></span><div><h2>Find channels</h2></div></div>
     <%= form_with url: channels_search_channels_path, method: :get, class: "inline-form" do %>
       <div class="floating-field">
         <%= label_tag :q, "Search channels" %>
@@ -48,7 +48,7 @@
   </section>
 
   <section class="settings-card">
-    <div class="card-heading"><span class="card-icon"><svg class="ui-icon" aria-hidden="true"><use href="/channels/channels-assets/settings-icons.svg#users"></use></svg></span><div><h2>Who’s watching?</h2><p>Add a profile for each child.</p></div></div>
+    <div class="card-heading"><span class="card-icon"><svg class="ui-icon" aria-hidden="true"><use href="<%= asset_path("panel-icons.svg") %>#users"></use></svg></span><div><h2>Who’s watching?</h2><p>Add a profile for each child.</p></div></div>
     <% @profiles.each do |profile| %>
       <div class="history-row"><span><%= profile.name %></span><%= button_to "Remove", channels_delete_profile_path(profile), method: :delete, class: "outline-button" %></div>
     <% end %>
@@ -65,7 +65,7 @@
 
   <% if @imports.any? %>
     <section class="settings-card">
-      <div class="card-heading"><span class="card-icon"><svg class="ui-icon" aria-hidden="true"><use href="/channels/channels-assets/settings-icons.svg#history"></use></svg></span><div><h2>Recent channel imports</h2></div></div>
+      <div class="card-heading"><span class="card-icon"><svg class="ui-icon" aria-hidden="true"><use href="<%= asset_path("panel-icons.svg") %>#history"></use></svg></span><div><h2>Recent channel imports</h2></div></div>
       <% @imports.each do |import| %>
         <div class="history-row">
           <span><%= import.created_at.strftime("%b %-d, %H:%M") %> · <%= import.status.capitalize %></span>
@@ -82,7 +82,7 @@
     <p class="disclaimer">Device controls help limit navigation but are not a substitute for supervision.</p>
   </section>
   <section class="settings-card compact">
-    <div class="card-heading"><span class="card-icon"><svg class="ui-icon" aria-hidden="true"><use href="/channels/channels-assets/settings-icons.svg#account"></use></svg></span><div><h2>Family account</h2><p>Signed in as <%= @user.display_name %>. This library can include sample and imported channels.</p></div></div>
+    <div class="card-heading"><span class="card-icon"><svg class="ui-icon" aria-hidden="true"><use href="<%= asset_path("panel-icons.svg") %>#account"></use></svg></span><div><h2>Family account</h2><p>Signed in as <%= @user.display_name %>. This library can include sample and imported channels.</p></div></div>
     <%= link_to "Admin console ↗", channels_admin_path, class: "outline-button" %>
   </section>
 </main>

@@ -136,6 +136,12 @@ class LocalPreviewTest < ActionDispatch::IntegrationTest
       }
     end
     assert_select 'a[href=?]', channels_import_status_path(import), text: "View import"
+    icon_path = css_select('use[href$="#channel-add"]').sole["href"].split("#").first
+    assert_match %r{\A/channels/assets/panel-icons-[^/]+\.svg\z}, icon_path
+    get icon_path
+    assert_response :success
+    assert_equal "image/svg+xml", response.media_type
+    assert_equal %w[channel-add search users history account], Nokogiri::XML(response.body).xpath("//*[local-name()='symbol']/@id").map(&:value)
   end
 
   test "settings and tools use the unblocked paths for navigation and forms" do

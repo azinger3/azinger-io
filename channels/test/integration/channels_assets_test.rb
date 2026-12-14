@@ -28,7 +28,7 @@ class ChannelsAssetsTest < ActionDispatch::IntegrationTest
     assert_equal "#000000", response.parsed_body.fetch("theme_color")
     assert_equal "#000000", response.parsed_body.fetch("background_color")
     assert response.parsed_body.fetch("icons").all? { |icon| icon.fetch("src").start_with?("/channels/") }
-    %w[icon.svg icon.png icon-192.png apple-touch-icon.png apple-touch-icon-v2.png channels-assets/mark.svg channels-assets/ui-icons.svg channels-assets/settings-icons.svg].each do |asset|
+    %w[icon.svg icon.png icon-192.png apple-touch-icon.png apple-touch-icon-v2.png channels-assets/mark.svg channels-assets/ui-icons.svg].each do |asset|
       get "/channels/#{asset}"
       assert_response :success
     end

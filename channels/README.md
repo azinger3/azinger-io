@@ -165,8 +165,8 @@ Failed or timed-out calls count conservatively against the local estimate.
 The flat rainbow lightning mark is available as a transparent SVG in
 `public/channels/channels-assets/mark.svg`; `public/channels/icon.svg` adds a dark background.
 `public/channels/channels-assets/ui-icons.svg` contains reusable home, channels, shorts,
-play, settings, and lock symbols; `public/channels/channels-assets/settings-icons.svg`
-contains the additional settings-card symbols. The PWA and Apple home-screen PNGs are
+play, settings, and lock symbols; `app/assets/images/panel-icons.svg` contains the
+additional settings-card symbols, served through `/channels/assets/`. The PWA and Apple home-screen PNGs are
 generated from `public/channels/icon.svg`. On macOS, regenerate them after editing it:
 
 ```sh
