@@ -41,7 +41,6 @@ class WatcherController < ApplicationController
   def settings
     @subscriptions = @user.user_channels.includes(:channel).order(:position, :id)
     @profiles = @user.family_profiles.order(:id)
-    @suggestions = suggested_channels.index_by { |channel| channel.handle.downcase }
     @imports = @user.channel_imports.order(created_at: :desc, id: :desc).limit(5)
   end
 

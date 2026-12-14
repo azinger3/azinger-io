@@ -107,23 +107,35 @@ class LocalPreviewTest < ActionDispatch::IntegrationTest
     assert_select '.floating-field[data-field="forHandle"] input#video_platform_forHandle[placeholder="Handle"]'
   end
 
-  test "suggested channel handles match without regard to case" do
+  test "cached suggestion endpoint reactivates a channel without an import" do
     channel = Channel.create!(video_platform_channel_id: "case-test", title: "Test suggestion", handle: "@benazelart")
-    subscription = UserChannel.create!(user: @user, channel: channel, active: true)
-    get channels_settings_path
-    assert_select ".history-row", text: /@BenAzelart/ do
-      assert_select "form", count: 0
-    end
-
-    subscription.update!(active: false)
-    get channels_settings_path
-    assert_select ".history-row", text: /@BenAzelart/ do
-      assert_select "form[action=?]", channels_add_suggestion_path(channel)
-    end
+    subscription = UserChannel.create!(user: @user, channel: channel, active: false)
     post channels_add_suggestion_path(channel)
     assert_redirected_to channels_settings_path
     assert subscription.reload.active?
     assert_empty ChannelImport.all
+  end
+
+  test "settings panels follow the preferred order with and without recent imports" do
+    expected = [
+      "Add a video platform channel", "Your channels", "Find channels", "Who’s watching?"
+    ]
+    get channels_settings_path
+    assert_select "main > section.settings-card h2" do |headings|
+      assert_equal expected + [ "A little extra peace of mind", "Family account" ], headings.map(&:text)
+    end
+
+    import = @user.channel_imports.create!(kind: "handle", target: "@example")
+    get channels_settings_path
+    assert_select "main > section.settings-card h2" do |headings|
+      assert_equal expected + [ "Recent channel imports", "A little extra peace of mind", "Family account" ], headings.map(&:text)
+    end
+    assert_select "main > section.settings-card" do |cards|
+      assert_equal %w[channel-add channels search users history lock account], cards.map { |card|
+        card.css(".card-heading .card-icon svg[aria-hidden='true'] use").map { |icon| icon["href"].split("#").last }.sole
+      }
+    end
+    assert_select 'a[href=?]', channels_import_status_path(import), text: "View import"
   end
 
   test "settings and tools use the unblocked paths for navigation and forms" do

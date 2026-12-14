@@ -9,60 +9,7 @@
   <% if alert %><p class="alert" role="alert"><%= alert %></p><% end %>
 
   <section class="settings-card">
-    <div class="card-heading"><span class="card-icon">◉</span><div><h2>Who’s watching?</h2><p>Add a profile for each child.</p></div></div>
-    <% @profiles.each do |profile| %>
-      <div class="history-row"><span><%= profile.name %></span><%= button_to "Remove", channels_delete_profile_path(profile), method: :delete, class: "outline-button" %></div>
-    <% end %>
-    <%= form_with scope: :family_profile, url: channels_create_profile_path, class: "inline-form" do |form| %>
-      <div class="floating-field">
-        <%= form.label :name, "Watcher name" %>
-        <%= form.text_field :name, required: true, maxlength: 40, placeholder: "Watcher name" %>
-      </div>
-      <%= form.label :avatar_color, "Avatar color" %>
-      <%= form.select :avatar_color, [["Purple", 0], ["Coral", 1], ["Green", 2], ["Pink", 3], ["Gold", 4]] %>
-      <%= form.submit "Add watcher", class: "primary-button" %>
-    <% end %>
-  </section>
-
-  <section class="settings-card">
-    <h2>Suggested channels</h2>
-    <p>Choose a channel below, or search for another. Adding an uncached channel requires the video platform API.</p>
-    <% WatcherController::SUGGESTED_CHANNELS.each do |handle, title| %>
-      <% channel = @suggestions[handle.downcase] %>
-      <div class="history-row"><span><%= channel&.title || title %> · <%= handle %></span>
-        <% if channel %>
-          <%= button_to "Add channel", channels_add_suggestion_path(channel), class: "outline-button" unless @user.user_channels.exists?(channel: channel, active: true) %>
-        <% else %>
-          <%= button_to "Add channel", channels_add_channel_path, params: { handle: handle }, class: "outline-button" %>
-        <% end %>
-      </div>
-    <% end %>
-  </section>
-  <% if @imports.any? %>
-    <section class="settings-card">
-      <h2>Recent channel imports</h2>
-      <% @imports.each do |import| %>
-        <div class="history-row">
-          <span><%= import.created_at.strftime("%b %-d, %H:%M") %> · <%= import.status.capitalize %></span>
-          <%= link_to "View import", channels_import_status_path(import), class: "text-link" %>
-        </div>
-      <% end %>
-    </section>
-  <% end %>
-  <section class="settings-card">
-    <h2>Find channels</h2>
-    <%= form_with url: channels_search_channels_path, method: :get, class: "inline-form" do %>
-      <div class="floating-field">
-        <%= label_tag :q, "Search channels" %>
-        <%= text_field_tag :q, nil, maxlength: 100, required: true, placeholder: "Search channels" %>
-      </div>
-      <%= submit_tag "Search", class: "primary-button" %>
-    <% end %>
-    <p class="disclaimer">Searching uses video platform API quota.</p>
-  </section>
-
-  <section class="settings-card">
-    <div class="card-heading"><span class="card-icon"><svg class="ui-icon" aria-hidden="true"><use href="/channels/channels-assets/ui-icons.svg#channels"></use></svg></span><div><h2>Add a video platform channel</h2><p>Import its latest public uploads by handle.</p></div></div>
+    <div class="card-heading"><span class="card-icon"><svg class="ui-icon" aria-hidden="true"><use href="/channels/channels-assets/settings-icons.svg#channel-add"></use></svg></span><div><h2>Add a video platform channel</h2><p>Import its latest public uploads by handle.</p></div></div>
     <%= form_with url: channels_add_channel_path, method: :post, class: "inline-form" do %>
       <div class="floating-field">
         <%= label_tag :handle, "Video platform handle" %>
@@ -89,14 +36,53 @@
     <% end %>
   </section>
   <section class="settings-card">
-    <div class="card-heading"><span class="card-icon lavender"><svg class="ui-icon" aria-hidden="true"><use href="/channels/channels-assets/ui-icons.svg#lock"></use></svg></span><div><h2>A little extra peace of mind</h2><p>Keep this device focused on Channels.</p></div></div>
+    <div class="card-heading"><span class="card-icon"><svg class="ui-icon" aria-hidden="true"><use href="/channels/channels-assets/settings-icons.svg#search"></use></svg></span><div><h2>Find channels</h2></div></div>
+    <%= form_with url: channels_search_channels_path, method: :get, class: "inline-form" do %>
+      <div class="floating-field">
+        <%= label_tag :q, "Search channels" %>
+        <%= text_field_tag :q, nil, maxlength: 100, required: true, placeholder: "Search channels" %>
+      </div>
+      <%= submit_tag "Search", class: "primary-button" %>
+    <% end %>
+    <p class="disclaimer">Searching uses video platform API quota.</p>
+  </section>
+
+  <section class="settings-card">
+    <div class="card-heading"><span class="card-icon"><svg class="ui-icon" aria-hidden="true"><use href="/channels/channels-assets/settings-icons.svg#users"></use></svg></span><div><h2>Who’s watching?</h2><p>Add a profile for each child.</p></div></div>
+    <% @profiles.each do |profile| %>
+      <div class="history-row"><span><%= profile.name %></span><%= button_to "Remove", channels_delete_profile_path(profile), method: :delete, class: "outline-button" %></div>
+    <% end %>
+    <%= form_with scope: :family_profile, url: channels_create_profile_path, class: "inline-form" do |form| %>
+      <div class="floating-field">
+        <%= form.label :name, "Watcher name" %>
+        <%= form.text_field :name, required: true, maxlength: 40, placeholder: "Watcher name" %>
+      </div>
+      <%= form.label :avatar_color, "Avatar color" %>
+      <%= form.select :avatar_color, [["Purple", 0], ["Coral", 1], ["Green", 2], ["Pink", 3], ["Gold", 4]] %>
+      <%= form.submit "Add watcher", class: "primary-button" %>
+    <% end %>
+  </section>
+
+  <% if @imports.any? %>
+    <section class="settings-card">
+      <div class="card-heading"><span class="card-icon"><svg class="ui-icon" aria-hidden="true"><use href="/channels/channels-assets/settings-icons.svg#history"></use></svg></span><div><h2>Recent channel imports</h2></div></div>
+      <% @imports.each do |import| %>
+        <div class="history-row">
+          <span><%= import.created_at.strftime("%b %-d, %H:%M") %> · <%= import.status.capitalize %></span>
+          <%= link_to "View import", channels_import_status_path(import), class: "text-link" %>
+        </div>
+      <% end %>
+    </section>
+  <% end %>
+  <section class="settings-card">
+    <div class="card-heading"><span class="card-icon"><svg class="ui-icon" aria-hidden="true"><use href="/channels/channels-assets/ui-icons.svg#lock"></use></svg></span><div><h2>A little extra peace of mind</h2><p>Keep this device focused on Channels.</p></div></div>
     <div data-setup-target="instructions">
       <p>Add Channels to your home screen, then use your device's screen pinning or Guided Access feature to keep your child in the app.</p>
     </div>
     <p class="disclaimer">Device controls help limit navigation but are not a substitute for supervision.</p>
   </section>
   <section class="settings-card compact">
-    <div><h2>Family account</h2><p>Signed in as <%= @user.display_name %>. This library can include sample and imported channels.</p></div>
+    <div class="card-heading"><span class="card-icon"><svg class="ui-icon" aria-hidden="true"><use href="/channels/channels-assets/settings-icons.svg#account"></use></svg></span><div><h2>Family account</h2><p>Signed in as <%= @user.display_name %>. This library can include sample and imported channels.</p></div></div>
     <%= link_to "Admin console ↗", channels_admin_path, class: "outline-button" %>
   </section>
 </main>

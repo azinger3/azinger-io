@@ -44,8 +44,7 @@ Enter the code under **Register with an invitation code** and choose a username.
 Select the parent, set a four-digit PIN, then add child profiles and choose
 channels in Settings. Existing families without a PIN are prompted to set one
 when they select the parent.
-Suggested channels that are not already cached, and channel search/import,
-require the video platform API key.
+Channel search and imports require the video platform API key.
 Settings uses `/channels/preferences`; its video platform tools use
 `/channels/tools`.
 
@@ -166,7 +165,8 @@ Failed or timed-out calls count conservatively against the local estimate.
 The flat rainbow lightning mark is available as a transparent SVG in
 `public/channels/channels-assets/mark.svg`; `public/channels/icon.svg` adds a dark background.
 `public/channels/channels-assets/ui-icons.svg` contains reusable home, channels, shorts,
-play, settings, and lock symbols. The PWA and Apple home-screen PNGs are
+play, settings, and lock symbols; `public/channels/channels-assets/settings-icons.svg`
+contains the additional settings-card symbols. The PWA and Apple home-screen PNGs are
 generated from `public/channels/icon.svg`. On macOS, regenerate them after editing it:
 
 ```sh
@@ -206,10 +206,10 @@ to the container before the landing app's catch-all rule:
 
 ```yaml
 ingress:
-  - hostname: azinger.io
-    path: ^/channels(/.*)?$
+  - hostname: example.io
+    path: ^/pathtoapp(/.*)?$
     service: http://localhost:3002
-  - hostname: azinger.io
+  - hostname: example.io
     service: http://localhost:3000
   - service: http_status:404
 ```

@@ -632,15 +632,11 @@ footer span {
   place-items: center;
   width: 43px;
   height: 43px;
+  flex: none;
   border-radius: 12px;
   background: var(--accent-surface);
   color: var(--accent);
   font-size: 22px;
-}
-
-.card-icon.lavender {
-  background: #363047;
-  color: #c8b3ee;
 }
 
 .setting-row {
@@ -703,6 +699,10 @@ footer span {
   align-items: center;
   justify-content: space-between;
   gap: 20px;
+}
+
+.compact .card-heading {
+  margin-bottom: 0;
 }
 
 .disclaimer {

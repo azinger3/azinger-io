@@ -133,7 +133,7 @@ class GuidedFamilyTest < ActionDispatch::IntegrationTest
     register_family(parent)
     post channels_pin_setup_path, params: { parent_pin: "1234", parent_pin_confirmation: "1234" }
     get channels_settings_path
-    assert_select "h2", text: "Suggested channels"
+    assert_select "h2", text: "Find channels"
     id = "UC" + "a" * 22
     playlist = "UU" + "a" * 22
     client = Object.new
