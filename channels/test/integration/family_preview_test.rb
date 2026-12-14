@@ -31,6 +31,12 @@ class FamilyPreviewTest < ActionDispatch::IntegrationTest
     assert_select '#invite-code-hint', /not needed when using a link/
   end
 
+  test "developer sign in links back to family sign in" do
+    get channels_developer_login_path
+    assert_response :success
+    assert_select 'a[href=?]', channels_login_path, text: "Back to sign in"
+  end
+
   test "developer invites a family to register and protect parent mode with a PIN" do
     post channels_request_path, params: { family_request: { family_name: "Example family", contact_email: "family@example.invalid" } }
     request_record = FamilyRequest.last

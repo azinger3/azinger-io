@@ -1,10 +1,13 @@
 require "time"
 
 class VideoPlatformChannelSync
+  attr_reader :skipped_video_count
+
   def initialize(user:, client: VideoPlatformApiClient.new(user: user), classifier: VideoPlatformShortsClassifier.new)
     @user = user
     @client = client
     @classifier = classifier
+    @skipped_video_count = 0
   end
 
   def by_handle(handle)
@@ -45,6 +48,7 @@ class VideoPlatformChannelSync
   private
 
   def sync_item(item, activate:)
+    @skipped_video_count = 0
     raise VideoPlatformApiClient::Error, "The video platform returned incomplete channel information." unless item.is_a?(Hash)
     channel_id = item.fetch("id")
     playlist_id = object!(object!(item.fetch("contentDetails")).fetch("relatedPlaylists")).fetch("uploads")
@@ -60,7 +64,7 @@ class VideoPlatformChannelSync
     raise VideoPlatformApiClient::Error, "The video platform returned an invalid video ID." unless ids.length <= 50 && ids.all? { |id| id.is_a?(String) && id.match?(/\A[A-Za-z0-9_-]{11}\z/) }
 
     items = ids.empty? ? [] : array!(@client.call("videos.list", { part: "snippet,contentDetails,status", id: ids.join(",") }).fetch("items"))
-    videos = items.map { |video| video_attributes(video, channel_id, ids) }
+    videos = items.filter_map { |video| video_attributes(video, channel_id, ids) }
 
     Channel.transaction do
       channel = Channel.find_or_initialize_by(video_platform_channel_id: channel_id)
@@ -89,8 +93,14 @@ class VideoPlatformChannelSync
     item = object!(item)
     id = item.fetch("id")
     snippet = object!(item.fetch("snippet"))
+    raise VideoPlatformApiClient::Error, "The video platform returned an unexpected video." unless requested_ids.include?(id)
+    owner_id = snippet.fetch("channelId")
+    raise VideoPlatformApiClient::Error, "The video platform returned an invalid video channel ID." unless owner_id.is_a?(String) && owner_id.match?(/\AUC[A-Za-z0-9_-]{22}\z/)
+    if owner_id != channel_id
+      @skipped_video_count += 1
+      return
+    end
     status = object!(item.fetch("status"))
-    raise VideoPlatformApiClient::Error, "The video platform returned a video from a different channel." unless requested_ids.include?(id) && snippet.fetch("channelId") == channel_id
     embeddable = status.fetch("embeddable")
     raise VideoPlatformApiClient::Error, "The video platform returned an invalid embeddability status." unless [ true, false ].include?(embeddable)
 

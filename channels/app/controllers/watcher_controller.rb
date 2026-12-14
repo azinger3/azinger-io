@@ -87,6 +87,10 @@ class WatcherController < ApplicationController
   def import_status
     @import = @user.channel_imports.find(params[:id])
     @import.refresh_queue_status!
+    respond_to do |format|
+      format.html
+      format.json { render json: { status: @import.status, result_message: @import.result_message } }
+    end
   end
 
   def update_settings

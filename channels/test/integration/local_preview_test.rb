@@ -273,16 +273,27 @@ class LocalPreviewTest < ActionDispatch::IntegrationTest
     end
     assert_redirected_to channels_import_status_path(import)
     get channels_import_status_path(import)
-    assert_select 'meta[http-equiv="refresh"][content="3"]'
+    assert_select 'head > noscript > meta[http-equiv="refresh"][content="3"]'
+    assert_select 'head > meta[http-equiv="refresh"]', count: 0
     assert_select '[role="status"]', /Importing/
+    assert_select '[data-controller="channel-import"][data-channel-import-url-value=?]', channels_import_status_path(import, format: :json)
+    assert_select ".import-progress.is-active"
+    assert_no_match(/Animation is illustrative/, response.body)
+    get channels_import_status_path(import, format: :json)
+    assert_equal({ "status" => "queued", "result_message" => nil }, response.parsed_body)
     sync = Object.new
     sync.define_singleton_method(:by_handle) { |_| Channel.create!(video_platform_channel_id: "job-test", title: "Test channel") }
+    sync.define_singleton_method(:skipped_video_count) { 2 }
     original_new = VideoPlatformChannelSync.method(:new)
     VideoPlatformChannelSync.singleton_class.define_method(:new) { |**| sync }
     perform_enqueued_jobs
     assert_equal "succeeded", import.reload.status
     get channels_import_status_path(import)
-    assert_select '[role="status"]', /Synced Test channel/
+    assert_select '[role="status"]', text: "Synced Test channel. Skipped 2 videos from other channels."
+    assert_select ".import-progress.is-succeeded"
+    assert_select 'meta[http-equiv="refresh"]', count: 0
+    get channels_import_status_path(import, format: :json)
+    assert_equal({ "status" => "succeeded", "result_message" => "Synced Test channel. Skipped 2 videos from other channels." }, response.parsed_body)
     get channels_settings_path
     assert_select "a[href=?]", channels_import_status_path(import)
   ensure
@@ -294,6 +305,17 @@ class LocalPreviewTest < ActionDispatch::IntegrationTest
     import = ChannelImport.create!(user: other, kind: "handle", target: "@other")
     get channels_import_status_path(import)
     assert_response :not_found
+    get channels_import_status_path(import, format: :json)
+    assert_response :not_found
+  end
+
+  test "failed channel imports report the error without showing success" do
+    import = @user.channel_imports.create!(kind: "handle", target: "@example", status: "failed", result_message: "Import failed.")
+    get channels_import_status_path(import)
+    assert_select '[role="alert"]', text: "Import failed."
+    assert_select ".import-progress.is-succeeded", count: 0
+    get channels_import_status_path(import, format: :json)
+    assert_equal({ "status" => "failed", "result_message" => "Import failed." }, response.parsed_body)
   end
 
   test "an enqueue failure is visible and permits another attempt" do

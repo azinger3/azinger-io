@@ -42,8 +42,8 @@ class ChannelsAssetsTest < ActionDispatch::IntegrationTest
     assert_select '#install h3', text: "Android · Chrome"
     assert_select '#install h3', text: "iPhone · Safari"
     assert_select '#install h3', text: "Desktop · Chrome"
-    assert_select 'a[href=?]:not(.primary-button)', channels_login_path, text: "Continue in browser"
-    assert_select 'a[href=?]', channels_request_path, text: "Request a family invitation"
+    assert_select 'a[href=?]:not(.primary-button)', channels_login_path, text: "Sign in"
+    assert_select 'a[href=?]', channels_request_path, text: "Join waitlist"
   end
 
   test "iPhone home screen icon is an opaque 180-pixel PNG" do

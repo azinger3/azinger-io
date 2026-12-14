@@ -11,7 +11,11 @@ class ChannelImportJob < ApplicationJob
       log = ApiRequestLog.where(triggered_by_user: import.user).find(import.target)
       sync.from_channel_response(JSON.parse(log.response_body))
     end
-    import.update!(status: "succeeded", result_message: "Synced #{channel.title}.")
+    message = "Synced #{channel.title}."
+    if sync.skipped_video_count.positive?
+      message += " Skipped #{sync.skipped_video_count} #{'video'.pluralize(sync.skipped_video_count)} from other channels."
+    end
+    import.update!(status: "succeeded", result_message: message)
   rescue VideoPlatformApiClient::Error => error
     import.update!(status: "failed", result_message: error.message)
   rescue JSON::ParserError

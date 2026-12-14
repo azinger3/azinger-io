@@ -142,7 +142,8 @@ The current integration still uses YouTube's API format, player, thumbnails,
 and Shorts behavior. Changing the base URL alone does not add support for a
 different provider.
 
-In Settings, enter a channel's `@handle` to import its latest 50 uploads.
+In Settings, enter a channel's `@handle` to check its latest 50 uploads. Videos
+owned by other channels are skipped and counted in the import result.
 The admin page includes a request collection with editable Braves examples for
 channel details, playlist uploads, video details, and channel-scoped search.
 Select a request and send it without entering data; the public example video

@@ -1,18 +1,33 @@
 <% content_for :title, "Channel import — Channels" %>
 <% if @import.active? %>
-  <% content_for :head do %><meta http-equiv="refresh" content="3"><% end %>
+  <% content_for :head do %><noscript><meta http-equiv="refresh" content="3"></noscript><% end %>
 <% end %>
 <%= render "header" %>
-<main class="page narrow auth-page">
+<main class="page narrow auth-page"
+      <% if @import.active? %>data-controller="channel-import" data-channel-import-url-value="<%= channels_import_status_path(@import, format: :json) %>"<% end %>>
   <h1>Channel import<span class="accent">.</span></h1>
-  <% if @import.active? %>
-    <p role="status">Importing your channel and checking videos. This can take a few minutes; this page updates automatically.</p>
-    <p class="disclaimer">You can leave this page and return to it later.</p>
-    <% if @import.status == "queued" %><p class="disclaimer">Waiting for the import worker. If this remains queued, check that the worker is running.</p><% end %>
-  <% elsif @import.status == "succeeded" %>
-    <p class="notice" role="status"><%= @import.result_message %></p>
+  <% if @import.active? || @import.status == "succeeded" %>
+    <div class="import-progress <%= @import.active? ? "is-active" : "is-succeeded" %>"
+         style="--import-elapsed: -<%= [Time.current - @import.created_at, 0].max.round(2) %>s"
+         data-channel-import-target="panel">
+      <div class="import-progress-icon" aria-hidden="true">✓</div>
+      <p class="import-progress-message" role="status" data-channel-import-target="message"><%= @import.active? ? "Importing your channel and checking videos. This can take a few minutes." : @import.result_message %></p>
+      <div data-channel-import-target="visual" aria-hidden="true">
+        <div class="import-progress-track"><div class="import-progress-fill" data-channel-import-target="fill"></div></div>
+        <ol class="import-progress-steps">
+          <li>Getting started</li>
+          <li>Working on your import</li>
+          <li>Finishing up</li>
+        </ol>
+      </div>
+      <p class="alert" role="status" data-channel-import-target="pollError" hidden>Could not check the import. Retrying automatically.</p>
+    </div>
   <% else %>
     <p class="alert" role="alert"><%= @import.result_message %></p>
+  <% end %>
+  <% if @import.active? %>
+    <p class="disclaimer">You can leave this page and return to it later.</p>
+    <p class="disclaimer" data-channel-import-target="queueNotice" <%= "hidden" unless @import.status == "queued" %>>Waiting for the import worker. If this remains queued, check that the worker is running.</p>
   <% end %>
   <p><%= link_to "Back to settings", channels_settings_path, class: "primary-button" %></p>
 </main>

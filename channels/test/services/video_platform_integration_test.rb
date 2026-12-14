@@ -272,6 +272,65 @@ class VideoPlatformIntegrationTest < ActiveSupport::TestCase
     assert @user.user_channels.find_by!(channel: imported).active?
   end
 
+  test "skips playlist videos owned by other channels without changing them" do
+    channel_id = "UC" + "a" * 22
+    other_channel = Channel.create!(video_platform_channel_id: "UC" + "b" * 22, title: "Other")
+    other_video = other_channel.videos.create!(video_platform_video_id: "b" * 11, title: "Other video", embeddable: true)
+    own_video = {
+      "id" => "a" * 11,
+      "snippet" => { "channelId" => channel_id, "title" => "Own video", "publishedAt" => "2026-01-01T12:00:00Z" },
+      "contentDetails" => { "duration" => "PT181S" },
+      "status" => { "embeddable" => true }
+    }
+    foreign_video = { "id" => other_video.video_platform_video_id, "snippet" => { "channelId" => other_channel.video_platform_channel_id } }
+    responses = {
+      "channels.list" => { "items" => [ {
+        "id" => channel_id, "snippet" => { "title" => "Example" },
+        "contentDetails" => { "relatedPlaylists" => { "uploads" => "UU" + "a" * 22 } }
+      } ] },
+      "playlistItems.list" => { "items" => [ own_video, foreign_video ].map { |video| { "contentDetails" => { "videoId" => video.fetch("id") } } } },
+      "videos.list" => { "items" => [ own_video, foreign_video ] }
+    }
+    client = Object.new
+    client.define_singleton_method(:call) { |endpoint, _| responses.fetch(endpoint) }
+    sync = VideoPlatformChannelSync.new(user: @user, client: client)
+
+    channel = sync.by_handle("@example")
+    assert_equal 1, sync.skipped_video_count
+    assert_equal [ own_video["id"] ], channel.videos.pluck(:video_platform_video_id)
+    assert_equal other_channel.id, other_video.reload.channel_id
+    assert other_video.embeddable?
+    assert_equal "Other video", other_video.title
+
+    responses["videos.list"] = { "items" => [ own_video ] }
+    sync.by_handle("@example")
+    assert_equal 0, sync.skipped_video_count
+  end
+
+  test "rejects unexpected videos and invalid video channel IDs" do
+    channel_id = "UC" + "a" * 22
+    video = { "id" => "b" * 11, "snippet" => { "channelId" => "UC" + "b" * 22 } }
+    responses = {
+      "channels.list" => { "items" => [ {
+        "id" => channel_id, "snippet" => { "title" => "Example" },
+        "contentDetails" => { "relatedPlaylists" => { "uploads" => "UU" + "a" * 22 } }
+      } ] },
+      "playlistItems.list" => { "items" => [ { "contentDetails" => { "videoId" => "a" * 11 } } ] },
+      "videos.list" => { "items" => [ video ] }
+    }
+    client = Object.new
+    client.define_singleton_method(:call) { |endpoint, _| responses.fetch(endpoint) }
+    sync = VideoPlatformChannelSync.new(user: @user, client: client)
+
+    error = assert_raises(VideoPlatformApiClient::Error) { sync.by_handle("@example") }
+    assert_match(/unexpected video/, error.message)
+    video["id"] = "a" * 11
+    video["snippet"]["channelId"] = nil
+    error = assert_raises(VideoPlatformApiClient::Error) { sync.by_handle("@example") }
+    assert_match(/invalid video channel ID/, error.message)
+    assert_empty @user.channels
+  end
+
   test "a failed Shorts check does not partially change the library" do
     existing = Channel.create!(video_platform_channel_id: "UC" + "a" * 22, title: "Existing")
     client = Object.new
