@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#141720"/>
+  <circle cx="919" cy="297" r="184" fill="#1d222f"/>
+  <g transform="translate(735 113) scale(.72)">
+    <g fill="none" stroke-width="18" stroke-linecap="round">
+      <path d="M256 78a178 178 0 0 1 154 89" stroke="#ff475d"/>
+      <path d="M410 167a178 178 0 0 1 0 178" stroke="#ff9d42"/>
+      <path d="M410 345a178 178 0 0 1-154 89" stroke="#ffd647"/>
+      <path d="M256 434a178 178 0 0 1-154-89" stroke="#53d879"/>
+      <path d="M102 345a178 178 0 0 1 0-178" stroke="#41bdf2"/>
+      <path d="M102 167A178 178 0 0 1 256 78" stroke="#ad76f5"/>
+    </g>
+    <defs>
+      <clipPath id="bolt"><path d="M279 102 171 271h63l-28 139 143-190h-68l41-118z"/></clipPath>
+    </defs>
+    <g clip-path="url(#bolt)">
+      <path fill="#ff475d" d="M150 90h220v70H150z"/>
+      <path fill="#ff9d42" d="M150 160h220v50H150z"/>
+      <path fill="#ffd647" d="M150 210h220v50H150z"/>
+      <path fill="#53d879" d="M150 260h220v50H150z"/>
+      <path fill="#41bdf2" d="M150 310h220v50H150z"/>
+      <path fill="#ad76f5" d="M150 360h220v60H150z"/>
+    </g>
+    <path d="M279 102 171 271h63l-28 139 143-190h-68l41-118z" fill="none" stroke="#fff" stroke-linejoin="round" stroke-width="5"/>
+  </g>
+  <text x="96" y="262" fill="#f5f5f7" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="105" font-weight="700" letter-spacing="-4">channels<tspan fill="#ff475d">.</tspan></text>
+  <text x="101" y="338" fill="#bbc2d0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="32">A focused family</text>
+  <text x="101" y="383" fill="#bbc2d0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="32">watching experience.</text>
+  <text x="101" y="551" fill="#8993a6" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" letter-spacing="3">AZINGER.IO / CHANNELS</text>
+</svg>

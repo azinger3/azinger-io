@@ -3,6 +3,25 @@ require "test_helper"
 class ChannelsAssetsTest < ActionDispatch::IntegrationTest
   setup { host! "localhost" }
 
+  test "landing exposes a public share preview to link crawlers" do
+    get channels_path, params: { ref: "shared" }, headers: { "HTTP_USER_AGENT" => "Applebot/0.1" }
+    assert_response :success
+    assert_select 'meta[property="og:title"][content="Channels"]'
+    assert_select 'meta[property="og:description"][content="A focused family watching experience."]'
+    assert_select 'meta[property="og:url"][content="https://azinger.io/channels"]'
+    assert_select 'meta[property="og:image"][content="https://azinger.io/channels/share-preview.png"]'
+    assert_select 'meta[name="twitter:card"][content="summary_large_image"]'
+
+    get "/channels/share-preview.png"
+    assert_response :success
+    assert_equal "image/png", response.media_type
+    assert_equal [ 1200, 630 ], response.body.byteslice(16, 8).unpack("NN")
+
+    get channels_register_path, params: { invite_token: "private-token" }
+    assert_select 'meta[property="og:url"]', count: 0
+    assert_select 'meta[property="og:image"]', count: 0
+  end
+
   test "application assets and PWA icons stay under the channels path" do
     get channels_login_path
     assert_response :success

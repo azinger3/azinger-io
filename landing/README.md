@@ -55,3 +55,16 @@ Channels local preview separately; in production, the tile links to `/channels`.
 
 The Cloudflare tunnel can continue to point to `localhost:3000` while the
 preview runs on port 3001.
+
+## Link preview
+
+The home page advertises `https://azinger.io/share-preview.png` for messaging
+and social apps. After editing `public/share-preview.svg`, regenerate the PNG
+on macOS with:
+
+```sh
+sips -s format png public/share-preview.svg --out public/share-preview.png
+```
+
+Rebuild the production image to publish changes. Messaging apps and CDNs may
+cache previews; ensure the public page and image are accessible to crawlers.

@@ -1,6 +1,24 @@
 require "test_helper"
 
 class ProductsNavigationTest < ActionDispatch::IntegrationTest
+  test "home exposes a public share preview to link crawlers" do
+    get root_path, params: { ref: "shared" }, headers: { "HTTP_USER_AGENT" => "Applebot/0.1" }
+    assert_response :success
+    assert_select 'meta[property="og:title"][content="azinger.io"]'
+    assert_select 'meta[property="og:description"][content="Things we love."]'
+    assert_select 'meta[property="og:url"][content="https://azinger.io/"]'
+    assert_select 'meta[property="og:image"][content="https://azinger.io/share-preview.png"]'
+    assert_select 'meta[name="twitter:card"][content="summary_large_image"]'
+
+    get "/share-preview.png"
+    assert_response :success
+    assert_equal "image/png", response.media_type
+    assert_equal [ 1200, 630 ], response.body.byteslice(16, 8).unpack("NN")
+
+    get products_path
+    assert_select 'meta[property="og:url"]', count: 0
+  end
+
   test "shared navigation links to home and social profiles on every page" do
     [ root_path, products_path, taps_path, dcs_path ].each do |path|
       get path
@@ -63,7 +81,7 @@ class ProductsNavigationTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "nav[aria-label=?] span:last-child", "Breadcrumb", "Insights"
     assert_select "h1", /Automotive inventory syndication/
-    assert_select ".insights-heading .eyebrow", /2006–2010/
+    assert_select ".insights-heading .eyebrow", /2011/
     assert_select ".insights-meta", /Customer service representative, data specialist/
     assert_select ".insight-card h2", "The problem"
     assert_select ".insight-card h2", "The solution & my contribution"

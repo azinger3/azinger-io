@@ -176,6 +176,12 @@ sips -s format png --resampleHeightWidth 180 180 public/channels/icon.svg --out 
 swift -e 'import CoreGraphics; import ImageIO; import Foundation; import UniformTypeIdentifiers; let s = CGImageSourceCreateWithURL(URL(fileURLWithPath:"public/channels/apple-touch-icon.png") as CFURL, nil)!; let i = CGImageSourceCreateImageAtIndex(s, 0, nil)!; let c = CGContext(data:nil, width:180, height:180, bitsPerComponent:8, bytesPerRow:0, space:CGColorSpaceCreateDeviceRGB(), bitmapInfo:CGImageAlphaInfo.noneSkipLast.rawValue)!; c.setFillColor(red:20/255, green:23/255, blue:32/255, alpha:1); c.fill(CGRect(x:0,y:0,width:180,height:180)); c.draw(i, in:CGRect(x:0,y:0,width:180,height:180)); let d = CGImageDestinationCreateWithURL(URL(fileURLWithPath:"public/channels/apple-touch-icon-v2.png") as CFURL, UTType.png.identifier as CFString, 1, nil)!; CGImageDestinationAddImage(d, c.makeImage()!, nil); guard CGImageDestinationFinalize(d) else { fatalError("PNG export failed") }'
 ```
 
+The public welcome page uses `public/channels/share-preview.png` for link
+previews. After editing its SVG, regenerate the PNG on macOS with
+`sips -s format png public/channels/share-preview.svg --out public/channels/share-preview.png`.
+Rebuild the production image to publish it. Messaging apps and CDNs may cache
+previews; allow crawlers to access both `/channels` and the preview PNG.
+
 Keep the mark inside the center 80% of the square for maskable app icons.
 The iPhone icon is opaque and uses a versioned URL; change its filename and the
 layout link when updating it so devices do not keep an older cached icon.
