@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_13_020000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_193000) do
   create_table "api_request_logs", force: :cascade do |t|
     t.integer "triggered_by_user_id"
     t.string "endpoint", null: false
@@ -49,19 +49,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_020000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["video_platform_channel_id"], name: "index_channels_on_video_platform_channel_id", unique: true
-  end
-
-  create_table "credentials", force: :cascade do |t|
-    t.integer "user_id", null: false
-    t.string "external_id", null: false
-    t.text "public_key", null: false
-    t.string "nickname"
-    t.integer "sign_count", default: 0, null: false
-    t.datetime "last_used_at"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["external_id"], name: "index_credentials_on_external_id", unique: true
-    t.index ["user_id"], name: "index_credentials_on_user_id"
   end
 
   create_table "developer_rate_limits", force: :cascade do |t|
@@ -127,24 +114,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_020000) do
     t.datetime "updated_at", null: false
     t.integer "family_profile_id"
     t.datetime "parent_unlocked_until"
-    t.datetime "pin_reset_authorized_until"
     t.index ["family_profile_id"], name: "index_login_sessions_on_family_profile_id"
     t.index ["token_digest"], name: "index_login_sessions_on_token_digest", unique: true
     t.index ["user_id"], name: "index_login_sessions_on_user_id"
-  end
-
-  create_table "passkey_challenges", force: :cascade do |t|
-    t.string "challenge", null: false
-    t.string "purpose", null: false
-    t.integer "invite_code_id"
-    t.datetime "expires_at", null: false
-    t.datetime "consumed_at"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.integer "user_id"
-    t.string "pending_username"
-    t.index ["invite_code_id"], name: "index_passkey_challenges_on_invite_code_id"
-    t.index ["user_id"], name: "index_passkey_challenges_on_user_id"
   end
 
   create_table "support_accesses", force: :cascade do |t|
@@ -170,8 +142,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_020000) do
   create_table "users", force: :cascade do |t|
     t.string "email", null: false
     t.string "display_name", null: false
-    t.string "webauthn_id"
-    t.string "recovery_code_digest"
     t.boolean "admin", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -180,9 +150,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_020000) do
     t.string "parent_pin_digest"
     t.integer "pin_failures", default: 0, null: false
     t.datetime "pin_locked_until"
+    t.datetime "registered_at"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["username"], name: "index_users_on_username", unique: true
-    t.index ["webauthn_id"], name: "index_users_on_webauthn_id", unique: true
     t.index ["whitelist_owner_id"], name: "index_users_on_whitelist_owner_id"
   end
 
@@ -213,7 +183,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_020000) do
 
   add_foreign_key "api_request_logs", "users", column: "triggered_by_user_id"
   add_foreign_key "channel_imports", "users"
-  add_foreign_key "credentials", "users"
   add_foreign_key "family_profiles", "users"
   add_foreign_key "family_requests", "users", column: "invited_user_id"
   add_foreign_key "invite_codes", "users", column: "created_by_id"
@@ -221,8 +190,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_020000) do
   add_foreign_key "invite_codes", "users", column: "used_by_id"
   add_foreign_key "login_sessions", "family_profiles"
   add_foreign_key "login_sessions", "users"
-  add_foreign_key "passkey_challenges", "invite_codes"
-  add_foreign_key "passkey_challenges", "users"
   add_foreign_key "support_accesses", "users"
   add_foreign_key "user_channels", "channels"
   add_foreign_key "user_channels", "users"

@@ -41,14 +41,9 @@ class GuidedFamilyTest < ActionDispatch::IntegrationTest
     assert_nil family.username
     delete channels_developer_logout_path
 
-    post channels_registration_options_path, params: { invite_code: code, username: "newfamily" }, as: :json
-    assert_response :success
-    authenticator = WebAuthn::FakeClient.new("http://localhost")
-    credential = authenticator.create(challenge: response.parsed_body.fetch("challenge"), user_verified: true)
-    post channels_registration_path, params: { credential: credential }, as: :json
-    assert_response :success
+    post channels_register_path, params: { invite_code: code, username: "newfamily" }
+    assert_redirected_to channels_profiles_path
     assert_equal "newfamily", family.reload.username
-    assert_equal channels_pin_setup_path, response.parsed_body.fetch("redirect")
     get channels_developer_path
     assert_redirected_to channels_developer_login_path
     post channels_pin_setup_path, params: { parent_pin: "2480", parent_pin_confirmation: "2480" }
@@ -97,7 +92,7 @@ class GuidedFamilyTest < ActionDispatch::IntegrationTest
 
   test "parent PIN lockout does not allow resetting an existing PIN" do
     parent = User.create!(email: "parent@example.invalid", username: "parenttest", display_name: "Parent", admin: true)
-    register_passkey(parent)
+    register_family(parent)
     post channels_pin_setup_path, params: { parent_pin: "1234", parent_pin_confirmation: "1234" }
     pin_digest = parent.reload.parent_pin_digest
     get channels_profiles_path
@@ -106,7 +101,6 @@ class GuidedFamilyTest < ActionDispatch::IntegrationTest
     assert_redirected_to channels_parent_path
     get channels_settings_path
     assert_redirected_to channels_profiles_path
-    parent.login_sessions.last.update!(pin_reset_authorized_until: 5.minutes.from_now)
     get channels_pin_setup_path
     assert_response :not_found
     post channels_pin_setup_path, params: { parent_pin: "5678", parent_pin_confirmation: "5678" }
@@ -136,7 +130,7 @@ class GuidedFamilyTest < ActionDispatch::IntegrationTest
 
   test "channel search and import use only the selected family" do
     parent = User.create!(email: "search@example.invalid", username: "searchparent", display_name: "Parent", admin: true)
-    register_passkey(parent)
+    register_family(parent)
     post channels_pin_setup_path, params: { parent_pin: "1234", parent_pin_confirmation: "1234" }
     get channels_settings_path
     assert_select "h2", text: "Suggested channels"

@@ -2,8 +2,6 @@ require "test_helper"
 
 class FamilyPreviewTest < ActionDispatch::IntegrationTest
   setup do
-    @previous_security = Rails.configuration.x.family_security_enabled
-    Rails.configuration.x.family_security_enabled = false
     @previous_user = ENV["RJVCA_USER"]
     @previous_password = ENV["RJVCA_PASS"]
     ENV["RJVCA_USER"] = "test-developer"
@@ -12,7 +10,6 @@ class FamilyPreviewTest < ActionDispatch::IntegrationTest
   end
 
   teardown do
-    Rails.configuration.x.family_security_enabled = @previous_security
     ENV["RJVCA_USER"] = @previous_user
     ENV["RJVCA_PASS"] = @previous_password
   end
@@ -24,7 +21,7 @@ class FamilyPreviewTest < ActionDispatch::IntegrationTest
     assert_select '.sign-in-page h1', text: "Welcome back. Sign in with your family username."
     assert_select '.sign-in-page .eyebrow', text: "LOCAL PREVIEW"
     assert_no_match(/Anyone who knows your username/, response.body)
-    assert_select 'a[href=?]', "#{channels_path}#install", text: "Install Channels"
+    assert_select 'a[href=?]', "#{channels_path}#install", text: "Install the app"
     assert_select '.floating-field label[for="username"]', text: "Username"
     assert_select '.floating-field input#username[placeholder="Your username"]'
 
@@ -51,7 +48,6 @@ class FamilyPreviewTest < ActionDispatch::IntegrationTest
     post channels_register_path, params: { username: "Example_Family", invite_code: code }
     assert_redirected_to channels_profiles_path
     assert_equal "example_family", family.reload.username
-    assert_empty family.credentials
     assert_nil family.parent_pin_digest
     assert InviteCode.find_by!(invited_user: family).used_by_id == family.id
     get channels_profiles_path
@@ -138,18 +134,14 @@ class FamilyPreviewTest < ActionDispatch::IntegrationTest
     assert_redirected_to channels_profiles_path
   end
 
-  test "existing passkey families can sign in without deleting their credentials or PIN" do
+  test "existing families can sign in without changing their PIN" do
     family = User.create!(email: "existing@example.invalid", username: "existing", display_name: "Existing", admin: true)
-    register_passkey(family)
+    register_family(family)
     family.set_parent_pin!("1234")
-    credential_id = family.credentials.first.id
     pin_digest = family.reload.parent_pin_digest
     get channels_parent_path
     assert_response :success
     assert_select "a", text: /Forgot PIN/, count: 0
-    assert_select "main" do |elements|
-      assert_no_match(/passkey/i, elements.first.text)
-    end
     delete channels_logout_path
     get channels_login_path
     assert_select "form[action=?][method=post]", channels_login_path
@@ -158,7 +150,6 @@ class FamilyPreviewTest < ActionDispatch::IntegrationTest
     assert_redirected_to channels_profiles_path
     post channels_unlock_parent_path, params: { parent_pin: "1234" }
     assert_redirected_to channels_watch_path
-    assert_equal credential_id, family.credentials.first.id
     assert_equal pin_digest, family.reload.parent_pin_digest
   end
 
@@ -237,7 +228,7 @@ class FamilyPreviewTest < ActionDispatch::IntegrationTest
     assert family.reload.verify_parent_pin("1234")
   end
 
-  test "parent PIN attempts are locked even when family passkeys are bypassed" do
+  test "parent PIN attempts are locked" do
     family = User.create!(email: "family@example.invalid", username: "family", display_name: "Family", admin: true)
     _, code = InviteCode.issue_with_code!(user: family, created_by: nil)
     post channels_register_path, params: { username: "family", invite_code: code }

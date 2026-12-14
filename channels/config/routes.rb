@@ -24,15 +24,11 @@ Rails.application.routes.draw do
     get "developer", to: "developer#index", as: :channels_developer
     post "developer/requests/:id/invite", to: "developer#invite", as: :channels_developer_invite
     get "developer/families/:id", to: "developer#family", as: :channels_developer_family
-    get "login", to: "passkeys#login", as: :channels_login
-    post "login", to: "passkeys#preview_login"
-    delete "logout", to: "passkeys#logout", as: :channels_logout
-    get "register", to: "passkeys#register", as: :channels_register
-    post "register", to: "passkeys#preview_register"
-    post "passkeys/registration/options", to: "passkeys#registration_options", as: :channels_registration_options
-    post "passkeys/registration", to: "passkeys#create_registration", as: :channels_registration
-    post "passkeys/login/options", to: "passkeys#login_options", as: :channels_login_options
-    post "passkeys/login", to: "passkeys#create_login", as: :channels_passkey_login
+    get "login", to: "access#login", as: :channels_login
+    post "login", to: "access#create_session"
+    delete "logout", to: "access#logout", as: :channels_logout
+    get "register", to: "access#register", as: :channels_register
+    post "register", to: "access#create_registration"
     get "preferences", to: "watcher#settings", as: :channels_settings
     patch "preferences", to: "watcher#update_settings"
     post "preferences/channels", to: "watcher#add_channel", as: :channels_add_channel

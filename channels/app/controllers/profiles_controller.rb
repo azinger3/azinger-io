@@ -6,18 +6,18 @@ class ProfilesController < ApplicationController
   before_action :prevent_caching
 
   def index
-    @login_session.update!(family_profile: nil, parent_unlocked_until: nil, pin_reset_authorized_until: nil)
+    @login_session.update!(family_profile: nil, parent_unlocked_until: nil)
     @profiles = @user.family_profiles.order(:id)
   end
 
   def select
     profile = @user.family_profiles.find(params[:id])
-    @login_session.update!(family_profile: profile, parent_unlocked_until: nil, pin_reset_authorized_until: nil)
+    @login_session.update!(family_profile: profile, parent_unlocked_until: nil)
     redirect_to channels_watch_path, status: :see_other
   end
 
   def parent
-    @login_session.update!(family_profile: nil, parent_unlocked_until: nil, pin_reset_authorized_until: nil)
+    @login_session.update!(family_profile: nil, parent_unlocked_until: nil)
     redirect_to channels_pin_setup_path if @user.parent_pin_digest.blank?
   end
 
@@ -25,7 +25,7 @@ class ProfilesController < ApplicationController
     return redirect_to channels_parent_path, status: :see_other if @user.parent_pin_digest.blank?
 
     if @user.verify_parent_pin(params[:parent_pin])
-      @login_session.update!(family_profile: nil, parent_unlocked_until: 15.minutes.from_now, pin_reset_authorized_until: nil)
+      @login_session.update!(family_profile: nil, parent_unlocked_until: 15.minutes.from_now)
       redirect_to channels_watch_path, status: :see_other
     else
       redirect_to channels_parent_path, alert: "Incorrect PIN or too many attempts. Try again later.", status: :see_other
@@ -49,13 +49,13 @@ class ProfilesController < ApplicationController
     @user.with_lock do
       if @user.parent_pin_digest.blank?
         @user.set_parent_pin!(pin)
-        @user.login_sessions.update_all(parent_unlocked_until: nil, pin_reset_authorized_until: nil)
+        @user.login_sessions.update_all(parent_unlocked_until: nil)
         saved = true
       end
     end
     return head :not_found unless saved
 
-    @login_session.update!(family_profile: nil, parent_unlocked_until: 15.minutes.from_now, pin_reset_authorized_until: nil)
+    @login_session.update!(family_profile: nil, parent_unlocked_until: 15.minutes.from_now)
     redirect_to channels_settings_path, notice: "Parent PIN saved. Add profiles and choose your channels.", status: :see_other
   end
 

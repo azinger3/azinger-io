@@ -8,11 +8,11 @@ if Rails.env.development?
     else
       user ||= User.create!(email: "testparentuser@example.invalid", display_name: "testparentuser", admin: true)
       if preview && preview != user
+        user.update!(registered_at: preview.registered_at) if user.registered_at.nil? && preview.registered_at.present?
         preview.user_channels.find_each do |subscription|
           existing = user.user_channels.find_by(channel_id: subscription.channel_id)
           existing ? subscription.destroy! : subscription.update!(user: user)
         end
-        Credential.where(user: preview).update_all(user_id: user.id)
         LoginSession.where(user: preview).update_all(user_id: user.id)
         ApiRequestLog.where(triggered_by_user_id: preview.id).update_all(triggered_by_user_id: user.id)
         %i[created_by_id used_by_id invited_user_id].each do |column|

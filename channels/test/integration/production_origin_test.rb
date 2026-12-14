@@ -23,32 +23,21 @@ class ProductionOriginTest < ActionDispatch::IntegrationTest
       assert_select ".eyebrow", text: /FAMILY PREVIEW/, count: 0
     end
 
-    previous_security = Rails.configuration.x.family_security_enabled
-    Rails.configuration.x.family_security_enabled = false
     [ channels_login_path, channels_register_path ].each do |path|
       get path
       assert_select ".eyebrow", text: "FAMILY FIRST"
       assert_no_match(/Anyone who knows your username/, response.body)
     end
-  ensure
-    Rails.configuration.x.family_security_enabled = previous_security unless previous_security.nil?
   end
 
-  test "public origin accepts passkeys and rejects a different origin" do
+  test "public origin supports registration and family sign-in" do
     parent = User.create!(email: "public@example.invalid", username: "publicparent", display_name: "Parent", admin: true)
     token = InviteCode.issue!(user: parent, created_by: nil)
-    post channels_registration_options_path, params: { invite_token: token }, as: :json
-    assert_response :success
-    assert_equal "azinger.io", response.parsed_body.fetch("rp").fetch("id")
-    client = WebAuthn::FakeClient.new("https://azinger.io")
-    credential = client.create(challenge: response.parsed_body.fetch("challenge"), user_verified: true)
-    post channels_registration_path, params: { credential: credential }, as: :json
-    assert_response :success
+    post channels_register_path, params: { invite_token: token, username: parent.username }
+    assert_redirected_to channels_profiles_path
     delete channels_logout_path
-    post channels_login_options_path, params: { username: parent.username }, as: :json
-    assertion = client.get(challenge: response.parsed_body.fetch("challenge"), user_verified: true)
-    post channels_passkey_login_path, params: { credential: assertion }, as: :json
-    assert_response :success
+    post channels_login_path, params: { username: parent.username }
+    assert_redirected_to channels_profiles_path
 
     post channels_pin_setup_path, params: { parent_pin: "2480", parent_pin_confirmation: "2480" }
     get channels_watch_path
@@ -58,15 +47,6 @@ class ProductionOriginTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select ".preview-label", text: "FAMILY FIRST"
     assert_select ".admin-page .eyebrow", /FAMILY FIRST/
-
-    other = User.create!(email: "other@example.invalid", username: "otherparent", display_name: "Other", admin: true)
-    other_token = InviteCode.issue!(user: other, created_by: nil)
-    post channels_registration_options_path, params: { invite_token: other_token }, as: :json
-    wrong = WebAuthn::FakeClient.new("https://evil.example")
-    credential = wrong.create(challenge: response.parsed_body.fetch("challenge"), user_verified: true)
-    post channels_registration_path, params: { credential: credential }, as: :json
-    assert_response :unprocessable_entity
-    assert_empty other.credentials
   end
 
   test "production rejects other hosts and non-HTTPS requests" do
@@ -103,7 +83,7 @@ class ProductionOriginTest < ActionDispatch::IntegrationTest
     ENV["RJVCA_PASS"] = previous_password
   end
 
-  test "public waitlist and passkey option requests are limited" do
+  test "public waitlist and family sign-in requests are limited" do
     10.times do
       post channels_request_path, params: { family_request: { family_name: "", contact_email: "" } }
       assert_response :unprocessable_entity
@@ -113,12 +93,12 @@ class ProductionOriginTest < ActionDispatch::IntegrationTest
     assert_empty FamilyRequest.all
 
     30.times do
-      post channels_login_options_path, params: { username: "missing" }, as: :json
-      assert_response :unprocessable_entity
+      post channels_login_path, params: { username: "missing" }
+      assert_redirected_to channels_login_path
     end
-    post channels_login_options_path, params: { username: "missing" }, as: :json
+    post channels_login_path, params: { username: "missing" }
     assert_response :too_many_requests
-    assert_match(/Too many attempts/, response.parsed_body.fetch("error"))
+    assert_match(/Too many attempts/, response.body)
   end
 
   test "public requests fail closed if the rate limiter is unavailable" do

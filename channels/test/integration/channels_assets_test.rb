@@ -9,8 +9,15 @@ class ChannelsAssetsTest < ActionDispatch::IntegrationTest
     assert_select 'link[rel="stylesheet"][href^="/channels/assets/"]'
     assert_select '.sign-in-page .welcome-brand img[src="/channels/channels-assets/mark.svg"]'
     assert_select '.sign-in-page .welcome-brand', /channels/i
-    assert_select '.sign-in-page h1', text: "Welcome back. Sign in with your Channels passkey."
-    assert_select '.sign-in-page a[href=?]', "#{channels_path}#install", text: "Install Channels"
+    assert_select ".sign-in-page h1", text: "Welcome back. Sign in with your family username."
+    assert_select ".sign-in-content > p > a.text-link" do |links|
+      assert_equal [
+        [ "Install the app", "#{channels_path}#install" ],
+        [ "Join waitlist", channels_request_path ],
+        [ "Accept invite", channels_register_path ],
+        [ "Developer access", channels_developer_login_path ]
+      ], links.map { |link| [ link.text, link["href"] ] }
+    end
     assert_select 'link[rel="icon"][href="/channels/icon.svg"]'
     assert_select 'link[rel="apple-touch-icon"][sizes="180x180"][href="/channels/apple-touch-icon-v2.png"]'
     assert_select 'meta[name="theme-color"][content="#000000"]'

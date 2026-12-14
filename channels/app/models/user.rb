@@ -1,7 +1,6 @@
 class User < ApplicationRecord
   has_many :user_channels, dependent: :destroy
   has_many :channels, through: :user_channels
-  has_many :credentials, dependent: :destroy
   has_many :login_sessions, dependent: :destroy
   has_many :family_profiles, dependent: :destroy
   has_many :channel_imports, dependent: :destroy
@@ -13,7 +12,7 @@ class User < ApplicationRecord
   end
 
   def family_registered?
-    credentials.exists? || InviteCode.where(invited_user_id: id, used_by_id: id).exists?
+    registered_at.present?
   end
 
   def set_parent_pin!(pin)

@@ -6,7 +6,7 @@ class ApplicationController < ActionController::Base
 
   # Changes to the importmap will invalidate the etag for HTML responses
   stale_when_importmap_changes
-  helper_method :parent_mode?, :family_security_enabled?
+  helper_method :parent_mode?
   after_action :expire_legacy_session_cookie
 
   private
@@ -57,10 +57,6 @@ class ApplicationController < ActionController::Base
 
   def require_parent_selection
     head :not_found if @login_session.family_profile_id.present?
-  end
-
-  def family_security_enabled?
-    Rails.configuration.x.family_security_enabled == true
   end
 
   def parent_mode?

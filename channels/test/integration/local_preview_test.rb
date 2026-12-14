@@ -11,7 +11,7 @@ class LocalPreviewTest < ActionDispatch::IntegrationTest
     @subscription = UserChannel.create!(user: @user, channel: @channel)
     Video.create!(channel: @channel, title: "A sample episode", is_short: false)
     Video.create!(channel: @channel, title: "A sample short", is_short: true)
-    register_passkey(@user)
+    register_family(@user)
     post channels_pin_setup_path, params: { parent_pin: "1234", parent_pin_confirmation: "1234" }
     assert_redirected_to channels_settings_path
   end

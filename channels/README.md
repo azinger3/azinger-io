@@ -9,9 +9,8 @@ shared whitelist; the watcher can view it but cannot change settings or access
 the admin console.
 
 One-time invitations, separate family libraries, and read-only developer
-support are available. Family passkey sign-in is temporarily bypassed; parent
-controls require a PIN.
-Automated background sync and passkey recovery are **not implemented**.
+support are available. Families sign in with a username; parent controls
+require a PIN. Automated background sync is **not implemented**.
 Development routes reject non-loopback clients and non-local hostnames;
 production is restricted to `https://azinger.io` behind the configured tunnel.
 The iframe sandbox and device pinning are not guarantees of kid safety.
@@ -62,11 +61,11 @@ is not a substitute for secure family authentication. Do not rely on family
 accounts or child profiles to protect private information during this preview.
 Developer access remains password-protected and separate.
 
-The passkey implementation and existing credentials remain in place.
-`CHANNELS_FAMILY_SECURITY_ENABLED=true` selects the previous secured flow, but
-accounts registered during this preview have no passkey; they need a verified
-enrollment or recovery process before the secured flow can be restored.
-Do not enable it for existing families until that process is available.
+The old authentication flow and its configuration flag are no longer used.
+The registration migration preserves existing family registration and PINs.
+The following cleanup migration deletes obsolete authentication records and
+cannot be reversed; back up the database before deploying it. Rolling back to
+the old sign-in system requires restoring that backup.
 
 The development seed also creates the `testparentuser` family and a
 `testkiduser` profile, preserving the old preview household's channels. If that
@@ -79,7 +78,7 @@ parent is not already registered, run this once after seeding:
 Alternatively, run `./channels-parent-invite.sh` from the repository root.
 For another port, set `CHANNELS_PORT` when running the task. It only works in
 development and refuses to replace a registered parent account. Existing
-parents can sign in with their username; their passkeys and PINs are retained.
+parents can sign in with their username; their PINs are retained.
 
 ### Developer access
 
@@ -107,9 +106,6 @@ Codes expire after 10 minutes; links expire after 24 hours. Either can be used
 once and should be kept private. The app allows five code attempts per 15-minute
 window across the app; links remain usable during this limit. Generating
 another invitation for an account revokes its previous unused code and link.
-
-There is no automated passkey recovery yet. Passkeys created for localhost do
-not carry over to the production domain.
 
 ## Inspect the development database
 
@@ -219,7 +215,7 @@ ingress:
 
 Allow `/channels/manifest`, `/channels/service-worker.js`, and
 `/channels/assets/` through Cloudflare security rules. The production database
-is separate from development; existing localhost passkeys and family data are
+is separate from development; existing local family data is
 not automatically copied. Back up the production database and private Rails
 credentials together. Rotating the Rails secret invalidates sessions and the
 parent PIN/invitation digests.

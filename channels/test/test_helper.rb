@@ -3,25 +3,17 @@ ENV["VIDEO_PLATFORM_API_BASE_URL"] = "https://video-platform.example/api/v3"
 ENV["VIDEO_PLATFORM_PLAYER_BASE_URL"] = "https://player.example/embed"
 require_relative "../config/environment"
 require "rails/test_help"
-require "webauthn/fake_client"
-
-Rails.configuration.x.family_security_enabled = true
-
-module PasskeyTestHelpers
-  def register_passkey(user, client: WebAuthn::FakeClient.new("http://localhost"))
+module FamilyAccessTestHelpers
+  def register_family(user)
     token = InviteCode.issue!(user: user, created_by: nil)
     username = user.username || user.email.split("@").first.gsub(/[^a-z0-9_]/, "_")
-    post channels_registration_options_path, params: { invite_token: token, username: username }, as: :json
-    assert_response :success
-    credential = client.create(challenge: response.parsed_body.fetch("challenge"), user_verified: true)
-    post channels_registration_path, params: { credential: credential }, as: :json
-    assert_response :success
-    client
+    post channels_register_path, params: { invite_token: token, username: username }
+    assert_redirected_to channels_profiles_path
   end
 end
 
 class ActionDispatch::IntegrationTest
-  include PasskeyTestHelpers
+  include FamilyAccessTestHelpers
 end
 
 module ActiveSupport

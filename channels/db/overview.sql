@@ -10,11 +10,9 @@ ORDER BY name;
 
 -- Application tables
 SELECT * FROM channels ORDER BY 1 DESC LIMIT 100;
-SELECT * FROM credentials ORDER BY 1 DESC LIMIT 100;
 SELECT * FROM invite_codes ORDER BY 1 DESC LIMIT 100;
 SELECT * FROM invitation_rate_limits ORDER BY 1 DESC LIMIT 100;
 SELECT id, user_id, expires_at, created_at, updated_at FROM login_sessions ORDER BY 1 DESC LIMIT 100;
-SELECT id, purpose, user_id, invite_code_id, expires_at, consumed_at, created_at, updated_at FROM passkey_challenges ORDER BY 1 DESC LIMIT 100;
 SELECT * FROM user_channels ORDER BY 1 DESC LIMIT 100;
 SELECT * FROM users ORDER BY 1 DESC LIMIT 100;
 SELECT * FROM video_platform_quota_days ORDER BY 1 DESC LIMIT 100;
