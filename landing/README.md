@@ -12,10 +12,10 @@ backups stop the app or use SQLite's backup facility.
 With Docker Desktop running, from the repository root:
 
 ```sh
-./landing-prod-start.sh    # build and start
-./landing-prod-stop.sh     # stop without deleting data
-./landing-log-tail.sh      # follow Rails production log
-./landing-log-clear.sh     # truncate Rails production log
+./landing_prod_start.sh    # build and start
+./landing_prod_stop.sh     # stop without deleting data
+./landing_log_tail.sh      # follow Rails production log
+./landing_log_clear.sh     # truncate Rails production log
 ```
 
 The app listens on port 3000 and the Compose file is
@@ -44,11 +44,11 @@ restarts. An existing `production_queue.sqlite3` is left untouched.
 
 ## Local development
 
-Run `./landing-preview-start.sh` from the repository root for port 3001, or
+Run `./landing_preview_start.sh` from the repository root for port 3001, or
 pass `-p <port>` for another port. Run `bin/rails db:prepare` from `landing/`
 if necessary. Development and production databases and logs are separate;
 the test database and `files/test/` are disposable. Follow the development
-log with `./landing-log-tail.sh development`.
+log with `./landing_log_tail.sh development`.
 
 The TV tile opens `http://localhost:3003/channels` in development. Start the
 Channels local preview separately; in production, the tile links to `/channels`.

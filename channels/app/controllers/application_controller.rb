@@ -2,7 +2,7 @@ require "ipaddr"
 
 class ApplicationController < ActionController::Base
   # Only allow modern browsers supporting webp images, web push, badges, import maps, CSS nesting, and CSS :has.
-  allow_browser versions: :modern
+  allow_browser versions: :modern, unless: -> { request.user_agent.to_s.match?(/Facebot|Twitterbot|facebookexternalhit|Applebot|Slackbot/i) }
 
   # Changes to the importmap will invalidate the etag for HTML responses
   stale_when_importmap_changes
@@ -29,8 +29,10 @@ class ApplicationController < ActionController::Base
 
   def require_login
     token = session[:login_token]
+
     @login_session = LoginSession.includes(:user).find_by(token_digest: LoginSession.digest(token)) if token.is_a?(String)
     @user = @login_session.user if @login_session && @login_session.expires_at.future? && @login_session.user.admin?
+
     redirect_to channels_login_path unless @user
   end
 
@@ -38,12 +40,15 @@ class ApplicationController < ActionController::Base
     return unless Rails.env.production?
 
     client = OpenSSL::HMAC.hexdigest("SHA256", Rails.application.secret_key_base, request.remote_ip)
+
     { "all" => total, client => per_ip }.each do |key, limit|
       count = Rails.cache.increment("channels:#{name}:#{key}", 1, expires_in: period)
+
       if count.nil?
         Rails.logger.error("Channels #{name} rate limiter is unavailable")
         return render plain: "Please try again later.", status: :service_unavailable
       end
+      
       next if count <= limit
 
       return render json: { error: "Too many attempts. Please try again later." }, status: :too_many_requests if request.format.json?

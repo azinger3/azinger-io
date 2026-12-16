@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_13_193000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_180000) do
   create_table "api_request_logs", force: :cascade do |t|
     t.integer "triggered_by_user_id"
     t.string "endpoint", null: false
@@ -71,16 +71,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_193000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["user_id"], name: "index_family_profiles_on_user_id"
-  end
-
-  create_table "family_requests", force: :cascade do |t|
-    t.string "family_name", null: false
-    t.string "contact_email", null: false
-    t.string "status", default: "pending", null: false
-    t.integer "invited_user_id"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["invited_user_id"], name: "index_family_requests_on_invited_user_id"
   end
 
   create_table "invitation_rate_limits", force: :cascade do |t|
@@ -181,10 +171,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_193000) do
     t.index ["video_platform_video_id"], name: "index_videos_on_video_platform_video_id", unique: true
   end
 
+  create_table "waitlist_entries", force: :cascade do |t|
+    t.string "family_name", null: false
+    t.string "contact_email", null: false
+    t.string "status", default: "pending", null: false
+    t.integer "invited_user_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["invited_user_id"], name: "index_waitlist_entries_on_invited_user_id"
+  end
+
   add_foreign_key "api_request_logs", "users", column: "triggered_by_user_id"
   add_foreign_key "channel_imports", "users"
   add_foreign_key "family_profiles", "users"
-  add_foreign_key "family_requests", "users", column: "invited_user_id"
   add_foreign_key "invite_codes", "users", column: "created_by_id"
   add_foreign_key "invite_codes", "users", column: "invited_user_id"
   add_foreign_key "invite_codes", "users", column: "used_by_id"
@@ -195,4 +194,5 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_193000) do
   add_foreign_key "user_channels", "users"
   add_foreign_key "users", "users", column: "whitelist_owner_id"
   add_foreign_key "videos", "channels"
+  add_foreign_key "waitlist_entries", "users", column: "invited_user_id"
 end

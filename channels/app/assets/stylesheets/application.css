@@ -55,7 +55,9 @@ input:focus-visible {
   display: flex;
   align-items: center;
   gap: 10px;
-  font: 800 24px "Outfit", sans-serif;
+  font:
+    800 24px "Outfit",
+    sans-serif;
   letter-spacing: -1.2px;
 }
 
@@ -87,7 +89,7 @@ input:focus-visible {
   padding: 5px 8px;
   font-size: 9px;
   font-weight: 700;
-  letter-spacing: .08em;
+  letter-spacing: 0.08em;
   white-space: nowrap;
 }
 
@@ -157,7 +159,9 @@ input:focus-visible {
   justify-content: center;
   gap: 12px;
   margin-bottom: 24px;
-  font: 800 30px "Outfit", sans-serif;
+  font:
+    800 30px "Outfit",
+    sans-serif;
   letter-spacing: -1.2px;
 }
 
@@ -286,7 +290,7 @@ input:focus-visible {
   color: var(--accent);
   font-size: 10px;
   font-weight: 700;
-  letter-spacing: .16em;
+  letter-spacing: 0.16em;
 }
 
 .sparkle {
@@ -308,7 +312,7 @@ h2 {
 h1 {
   margin-bottom: 11px;
   font-size: clamp(36px, 4vw, 56px);
-  letter-spacing: -.045em;
+  letter-spacing: -0.045em;
   line-height: 1.05;
 }
 
@@ -338,7 +342,7 @@ h1 {
 .section-heading h2 {
   margin: 0;
   font-size: 25px;
-  letter-spacing: -.03em;
+  letter-spacing: -0.03em;
 }
 
 .muted {
@@ -387,7 +391,9 @@ h1 {
   border: 3px solid #25262d;
   border-radius: 50%;
   color: #fff;
-  font: 700 28px "Outfit", sans-serif;
+  font:
+    700 28px "Outfit",
+    sans-serif;
 }
 
 .channel-avatar img {
@@ -493,7 +499,9 @@ h1 {
 
 .thumbnail-art {
   color: #ffffff5e;
-  font: 800 95px "Outfit", sans-serif;
+  font:
+    800 95px "Outfit",
+    sans-serif;
 }
 
 .play-icon {
@@ -508,7 +516,9 @@ h1 {
   background: #17182080;
   color: white;
   font-size: 13px;
-  transition: transform .2s, background .2s;
+  transition:
+    transform 0.2s,
+    background 0.2s;
 }
 
 .video-card:hover .play-icon {
@@ -797,7 +807,7 @@ footer span {
   color: #9de5b5;
   font-size: 26px;
   font-weight: 700;
-  animation: import-success .6s ease-out both;
+  animation: import-success 0.6s ease-out both;
 }
 
 .is-succeeded .import-progress-message {
@@ -807,7 +817,7 @@ footer span {
 
 .is-succeeded .import-progress-fill {
   background: #9de5b5;
-  animation: import-finish .7s ease-out both;
+  animation: import-finish 0.7s ease-out both;
 }
 
 .is-succeeded .import-progress-steps li::before {
@@ -821,27 +831,59 @@ footer span {
 }
 
 @keyframes import-progress {
-  to { transform: scaleX(.9); }
+  to {
+    transform: scaleX(0.9);
+  }
 }
 
 @keyframes import-step-one {
-  0%, 32.99% { border-color: #747581; background: transparent; color: transparent; }
-  33%, 100% { border-color: var(--accent); background: var(--accent); color: #191a23; }
+  0%,
+  32.99% {
+    border-color: #747581;
+    background: transparent;
+    color: transparent;
+  }
+  33%,
+  100% {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #191a23;
+  }
 }
 
 @keyframes import-step-two {
-  0%, 65.99% { border-color: #747581; background: transparent; color: transparent; }
-  66%, 100% { border-color: var(--accent); background: var(--accent); color: #191a23; }
+  0%,
+  65.99% {
+    border-color: #747581;
+    background: transparent;
+    color: transparent;
+  }
+  66%,
+  100% {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #191a23;
+  }
 }
 
 @keyframes import-finish {
-  from { transform: var(--import-finish-from, scaleX(.9)); }
-  to { transform: scaleX(1); }
+  from {
+    transform: var(--import-finish-from, scaleX(0.9));
+  }
+  to {
+    transform: scaleX(1);
+  }
 }
 
 @keyframes import-success {
-  from { opacity: 0; transform: scale(.6); }
-  to { opacity: 1; transform: scale(1); }
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -851,8 +893,12 @@ footer span {
     animation: none !important;
   }
 
-  .is-active .import-progress-fill { transform: scaleX(.5); }
-  .is-succeeded .import-progress-fill { transform: scaleX(1); }
+  .is-active .import-progress-fill {
+    transform: scaleX(0.5);
+  }
+  .is-succeeded .import-progress-fill {
+    transform: scaleX(1);
+  }
 }
 
 ol {
@@ -862,7 +908,7 @@ ol {
   line-height: 1.8;
 }
 
-li+li {
+li + li {
   margin-top: 7px;
 }
 
@@ -1019,7 +1065,7 @@ select {
   color: #858591 !important;
   font-size: 10px !important;
   font-weight: 700;
-  letter-spacing: .12em;
+  letter-spacing: 0.12em;
 }
 
 .request-list-item {
@@ -1104,7 +1150,7 @@ select {
 }
 
 .primary-button:disabled {
-  opacity: .5;
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
@@ -1188,7 +1234,8 @@ summary {
   flex: none;
   align-items: center;
   gap: 18px;
-  padding: env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
+  padding: env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-right)) 0
+    max(16px, env(safe-area-inset-left));
   background: #1a1b24;
 }
 

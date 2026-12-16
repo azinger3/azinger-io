@@ -1,4 +1,4 @@
-class PreviewPwaController < ApplicationController
+class WebAppController < ApplicationController
   skip_after_action :verify_same_origin_request, only: :service_worker
 
   def manifest

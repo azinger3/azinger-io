@@ -1,4 +1,5 @@
 <% content_for :title, "azinger.io" %>
+
 <% content_for :head do %>
   <meta name="description" content="Things we love.">
   <meta property="og:type" content="website">
@@ -16,11 +17,14 @@
   <meta name="twitter:description" content="Things we love.">
   <meta name="twitter:image" content="https://azinger.io/share-preview.png">
 <% end %>
+
 <main>
   <h1 class="logo">
     <span>azinger</span><b>.io</b>
   </h1>
+
   <p class="tag">Things we love.</p>
+
   <ul class="grid">
     <% [
         ["🤘","Rock on"],
@@ -41,9 +45,13 @@
       ].each do |e, l| %>
       <li title="<%= l %>">
         <% if l == "Software" %>
-          <%= link_to products_path, class: "grid-link", aria: { label: "Products" } do %><span aria-hidden="true"><%= e %></span><% end %>
+          <%= link_to products_path, class: "grid-link", aria: { label: "Products" } do %>
+            <span aria-hidden="true"><%= e %></span>
+          <% end %>
         <% elsif l == "TV" %>
-          <%= link_to Rails.env.production? ? "/channels" : "http://localhost:3003/channels", class: "grid-link", aria: { label: "Channels" } do %><span aria-hidden="true"><%= e %></span><% end %>
+          <%= link_to Rails.env.production? ? "/channels" : "http://localhost:3003/channels", class: "grid-link", aria: { label: "Channels" } do %>
+            <span aria-hidden="true"><%= e %></span>
+          <% end %>
         <% else %>
           <span role="img" aria-label="<%= l %>"><%= e %></span>
         <% end %>
@@ -51,8 +59,10 @@
     <% end %>
   </ul>
 </main>
+
 <footer class="site-footer">
   <span>Version 2026.11.15.01</span>
   <span aria-hidden="true">::</span>
+
   <time datetime="2022-06-23">Established 6/23/22</time>
 </footer>

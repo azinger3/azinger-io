@@ -1,20 +1,40 @@
 <% content_for :title, "Admin console — Channels" %>
 <%= render "header" %>
+
 <main class="page admin-page">
   <%= link_to "← Back to settings", channels_settings_path, class: "back-link" %>
+
   <p class="eyebrow"><span class="sparkle">✦</span> <%= environment_label %></p>
+
   <h1>Admin console<span class="accent">.</span></h1>
+
   <p class="subheading">Inspect video platform requests and sync your library.</p>
-  <% if notice %><p class="notice" role="status"><%= notice %></p><% end %>
-  <% if alert %><p class="alert" role="alert"><%= alert %></p><% end %>
+
+  <% if notice %>
+    <p class="notice" role="status"><%= notice %></p>
+  <% end %>
+
+  <% if alert %>
+    <p class="alert" role="alert"><%= alert %></p>
+  <% end %>
+
   <section class="settings-card request-workspace" aria-label="Video platform requests">
     <div class="request-workspace-header">
-      <div><h2>Request collection</h2><p>Braves examples · requests run on the server</p></div>
-      <p>Today, Pacific time: <%= @quota&.units || 0 %> / 10,000 units · <%= @quota&.searches || 0 %> / 100 searches</p>
+      <div>
+        <h2>Request collection</h2>
+        <p>Braves examples · requests run on the server</p>
+      </div>
+
+      <p>
+        Today, Pacific time: <%= @quota&.units || 0 %> / 10,000 units ·
+        <%= @quota&.searches || 0 %> / 100 searches
+      </p>
     </div>
+
     <div class="request-layout">
       <nav class="request-list" aria-label="Request collection">
         <p class="request-list-title">VIDEO PLATFORM</p>
+
         <% WatcherController::REQUEST_PRESETS.each do |endpoint, preset| %>
           <%= link_to channels_admin_path(preset: endpoint), class: "request-list-item#{' selected' if endpoint == @active_endpoint}", aria: { current: ("page" if endpoint == @active_endpoint) } do %>
             <span class="request-method">GET</span>
@@ -22,17 +42,26 @@
           <% end %>
         <% end %>
       </nav>
+
       <div class="request-detail">
         <div class="request-detail-heading">
-          <div><h3><%= WatcherController::REQUEST_PRESETS.fetch(@active_endpoint)[:label] %></h3><p><%= WatcherController::REQUEST_PRESETS.fetch(@active_endpoint)[:description] %></p></div>
+          <div>
+            <h3><%= WatcherController::REQUEST_PRESETS.fetch(@active_endpoint)[:label] %></h3>
+            <p><%= WatcherController::REQUEST_PRESETS.fetch(@active_endpoint)[:description] %></p>
+          </div>
+
           <span class="request-endpoint"><%= @active_endpoint %></span>
         </div>
+
         <%= form_with url: channels_video_platform_request_path, method: :post, data: { controller: "video-platform-form", action: "input->video-platform-form#update change->video-platform-form#update", video_platform_form_base_url_value: @video_platform_api_base_url } do %>
           <%= hidden_field_tag :endpoint, @active_endpoint, data: { video_platform_form_target: "endpoint" } %>
           <code class="request-preview" data-video-platform-form-target="preview"></code>
+
           <h4>Query parameters</h4>
+
           <div class="api-grid">
             <% labels = { "part" => "Part", "forHandle" => "Handle", "id" => "ID(s)", "playlistId" => "Playlist ID", "channelId" => "Channel ID", "maxResults" => "Max results", "pageToken" => "Page token", "q" => "Search query", "type" => "Search type" } %>
+
             <% VideoPlatformApiClient::ENDPOINTS.fetch(@active_endpoint).last.each do |key| %>
               <div class="floating-field" data-field="<%= key %>">
                 <%= label_tag "video_platform_#{key}", labels.fetch(key) %>
@@ -40,17 +69,38 @@
               </div>
             <% end %>
           </div>
-          <p class="disclaimer">Edit the examples if needed. For channels.list, use either a handle or ID(s), not both. Search has a separate limit of 100 calls per day. Counts cover only requests made by this app.</p>
+
+          <p class="disclaimer">
+            Edit the examples if needed. For channels.list, use either a handle or ID(s), not both.
+            Search has a separate limit of 100 calls per day. Counts cover only requests made by
+            this app.
+          </p>
+
           <%= submit_tag "Send request", class: "primary-button", disabled: @video_platform_api_base_url.nil? %>
         <% end %>
+
         <div class="request-response">
           <% if @selected_log %>
-            <h4>Response #<%= @selected_log.id %> <span><%= @selected_log.endpoint %> · HTTP <%= @selected_log.http_status || "network error" %> · <%= @selected_log.duration_ms %> ms</span></h4>
+            <h4>
+              Response #<%= @selected_log.id %>
+              <span><%= @selected_log.endpoint %> · HTTP <%= @selected_log.http_status || "network error" %> · <%= @selected_log.duration_ms %> ms</span>
+            </h4>
             <p><%= @selected_log.request_url %></p>
-            <details><summary>Response headers</summary><pre><%= JSON.pretty_generate(@selected_log.response_headers || {}) %></pre></details>
-            <details open><summary>Response body</summary><pre><%= pretty_api_response(@selected_log.response_body) %></pre></details>
+            <details>
+              <summary>Response headers</summary>
+
+              <pre><%= JSON.pretty_generate(@selected_log.response_headers || {}) %></pre>
+            </details>
+            <details open>
+              <summary>Response body</summary>
+
+              <pre><%= pretty_api_response(@selected_log.response_body) %></pre>
+            </details>
             <% if @selected_log.endpoint == "channels.list" && @selected_log.http_status&.between?(200, 299) %>
-              <p class="disclaimer">Import requires a channels.list response with part=snippet,contentDetails and syncs its first channel.</p>
+              <p class="disclaimer">
+                Import requires a channels.list response with part=snippet,contentDetails and syncs
+                its first channel.
+              </p>
               <%= button_to "Import first channel and sync uploads", channels_import_request_path(@selected_log), class: "primary-button" %>
             <% end %>
           <% else %>
@@ -61,25 +111,54 @@
       </div>
     </div>
   </section>
+
   <section class="settings-card">
-    <div class="card-heading"><span class="card-icon">◷</span><div><h2>Recent requests</h2><p>The latest 200 requests; daily quota totals are kept separately.</p></div></div>
+    <div class="card-heading">
+      <span class="card-icon">◷</span>
+
+      <div>
+        <h2>Recent requests</h2>
+        <p>The latest 200 requests; daily quota totals are kept separately.</p>
+      </div>
+    </div>
+
     <%= form_with url: channels_admin_path, method: :get, class: "inline-form" do %>
       <%= label_tag :history_endpoint, "Filter" %>
       <%= select_tag :endpoint, options_for_select([["All endpoints", ""]] + VideoPlatformApiClient::ENDPOINTS.keys.map { |key| [key, key] }, params[:endpoint]), id: "history_endpoint" %>
       <%= submit_tag "Filter", class: "outline-button" %>
     <% end %>
+
     <div class="history-list">
       <% @logs.each do |log| %>
-        <div class="history-row"><span><strong><%= log.endpoint %></strong> · <%= log.http_status || "network error" %> · <%= log.created_at.in_time_zone("Pacific Time (US & Canada)").strftime("%b %-d, %H:%M PT") %></span><span><%= link_to "Inspect", channels_admin_path(request: log.id) %> · <%= link_to "Replay", channels_admin_path(replay: log.id) %></span></div>
+        <div class="history-row">
+          <span><strong><%= log.endpoint %></strong> · <%= log.http_status || "network error" %> · <%= log.created_at.in_time_zone("Pacific Time (US & Canada)").strftime("%b %-d, %H:%M PT") %></span><span><%= link_to "Inspect", channels_admin_path(request: log.id) %> · <%= link_to "Replay", channels_admin_path(replay: log.id) %></span>
+        </div>
       <% end %>
-      <% if @logs.empty? %><p>No requests yet.</p><% end %>
+
+      <% if @logs.empty? %>
+        <p>No requests yet.</p>
+      <% end %>
     </div>
   </section>
+
   <section class="settings-card">
-    <div class="card-heading"><span class="card-icon">↻</span><div><h2>Synced channels</h2><p>Refresh a channel's latest 50 uploads.</p></div></div>
+    <div class="card-heading">
+      <span class="card-icon">↻</span>
+
+      <div>
+        <h2>Synced channels</h2>
+        <p>Refresh a channel's latest 50 uploads.</p>
+      </div>
+    </div>
+
     <% @cached_channels.each do |channel| %>
-      <div class="history-row"><span><%= channel.title %></span><%= button_to "Sync now", channels_sync_channel_path(channel), class: "outline-button" %></div>
+      <div class="history-row">
+        <span><%= channel.title %></span><%= button_to "Sync now", channels_sync_channel_path(channel), class: "outline-button" %>
+      </div>
     <% end %>
-    <% if @cached_channels.empty? %><p>No channels have been imported yet.</p><% end %>
+
+    <% if @cached_channels.empty? %>
+      <p>No channels have been imported yet.</p>
+    <% end %>
   </section>
 </main>

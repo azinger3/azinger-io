@@ -1,23 +1,43 @@
 <% content_for :title, "Join Channels" %>
-<% content_for :head do %><meta name="referrer" content="same-origin"><% end %>
+
+<% content_for :head do %>
+  <meta name="referrer" content="same-origin">
+<% end %>
+
 <main class="page narrow auth-page" data-controller="invitation">
   <%= image_tag "/channels/channels-assets/mark.svg", alt: "", width: 52, height: 52 %>
+
   <p class="eyebrow"><%= environment_label %></p>
+
   <h1>Join Channels<span class="accent">.</span></h1>
-  <p class="subheading">Choose a username and enter your four-digit invitation code. Codes expire after 10 minutes.</p>
-  <% if alert %><p class="alert" role="alert"><%= alert %></p><% end %>
+
+  <p class="subheading">
+    Choose a username and enter your four-digit invitation code. Codes expire after 10 minutes.
+  </p>
+
+  <% if alert %>
+    <p class="alert" role="alert"><%= alert %></p>
+  <% end %>
+
   <%= form_with url: channels_register_path, class: "auth-form", data: { turbo: false } do %>
     <%= hidden_field_tag :invite_token, params[:invite_token], data: { invitation_target: "token" } %>
+
     <div class="auth-field floating-field">
       <%= label_tag :username, "Choose a username" %>
       <%= text_field_tag :username, params[:username], minlength: 3, maxlength: 30, pattern: "[A-Za-z0-9_]{3,30}", required: true, autocomplete: "username", placeholder: "Your username" %>
     </div>
+
     <div class="auth-field floating-field">
       <%= label_tag :invite_code, "Invitation code" %>
       <%= text_field_tag :invite_code, nil, inputmode: "numeric", autocomplete: "one-time-code", maxlength: 4, pattern: "[0-9]{4}", placeholder: "Invitation code", aria: { describedby: "invite-code-hint" } %>
     </div>
-    <p id="invite-code-hint" class="disclaimer">An invitation code is not needed when using a link.</p>
+
+    <p id="invite-code-hint" class="disclaimer">
+      An invitation code is not needed when using a link.
+    </p>
+
     <%= submit_tag "Create family account", class: "primary-button" %>
   <% end %>
+
   <p><%= link_to "Back to sign in", channels_login_path, class: "text-link" %></p>
 </main>

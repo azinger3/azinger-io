@@ -16,13 +16,16 @@ Rails.application.routes.draw do
     post "pin/setup", to: "profiles#set_pin"
     post "profiles", to: "profiles#create", as: :channels_create_profile
     delete "profiles/:id", to: "profiles#destroy", as: :channels_delete_profile
-    get "request", to: "family_requests#new", as: :channels_request
-    post "request", to: "family_requests#create"
+    get "waitlist", to: "waitlist_entries#new", as: :channels_waitlist
+    post "waitlist", to: "waitlist_entries#create"
+    get "request", to: "waitlist_entries#new"
+    post "request", to: "waitlist_entries#create"
     get "developer/login", to: "developer#login", as: :channels_developer_login
     post "developer/login", to: "developer#create_session"
     delete "developer/logout", to: "developer#destroy_session", as: :channels_developer_logout
     get "developer", to: "developer#index", as: :channels_developer
-    post "developer/requests/:id/invite", to: "developer#invite", as: :channels_developer_invite
+    post "developer/waitlist/:id/invite", to: "developer#invite", as: :channels_developer_invite
+    post "developer/requests/:id/invite", to: "developer#invite"
     get "developer/families/:id", to: "developer#family", as: :channels_developer_family
     get "login", to: "access#login", as: :channels_login
     post "login", to: "access#create_session"
@@ -40,9 +43,9 @@ Rails.application.routes.draw do
     post "tools/request", to: "watcher#video_platform_request", as: :channels_video_platform_request
     post "tools/request/:id/import", to: "watcher#import_request", as: :channels_import_request
     post "tools/channels/:id/sync", to: "watcher#sync_channel", as: :channels_sync_channel
-    get "manifest", to: "preview_pwa#manifest", as: :channels_manifest
-    get "manifest.json", to: "preview_pwa#manifest"
-    get "service-worker.js", to: "preview_pwa#service_worker", as: :channels_service_worker
+    get "manifest", to: "web_app#manifest", as: :channels_manifest
+    get "manifest.json", to: "web_app#manifest"
+    get "service-worker.js", to: "web_app#service_worker", as: :channels_service_worker
   end
 
   # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)

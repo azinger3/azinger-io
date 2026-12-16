@@ -1,15 +1,23 @@
 <% content_for :title, "Find channels — Channels" %>
 <%= render "header" %>
+
 <main class="page narrow auth-page">
   <%= link_to "← Back to settings", channels_settings_path, class: "back-link" %>
+
   <h1>Channel results<span class="accent">.</span></h1>
+
   <p class="subheading">Results for <%= @query %></p>
+
   <section class="settings-card">
     <% @results.each do |result| %>
-      <div class="history-row"><span><%= result[:title] %></span>
+      <div class="history-row">
+        <span><%= result[:title] %></span>
         <%= button_to "Add and sync", channels_import_search_channel_path(channel_id: result[:id]), class: "outline-button" %>
       </div>
     <% end %>
-    <% if @results.empty? %><p>No channels found.</p><% end %>
+
+    <% if @results.empty? %>
+      <p>No channels found.</p>
+    <% end %>
   </section>
 </main>

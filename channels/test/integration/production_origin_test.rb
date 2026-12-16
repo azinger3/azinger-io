@@ -85,12 +85,14 @@ class ProductionOriginTest < ActionDispatch::IntegrationTest
 
   test "public waitlist and family sign-in requests are limited" do
     10.times do
-      post channels_request_path, params: { family_request: { family_name: "", contact_email: "" } }
+      post channels_waitlist_path, params: { waitlist_entry: { family_name: "", contact_email: "" } }
       assert_response :unprocessable_entity
     end
-    post channels_request_path, params: { family_request: { family_name: "Test", contact_email: "test@example.invalid" } }
+    post channels_waitlist_path, params: { waitlist_entry: { family_name: "Test", contact_email: "test@example.invalid" } }
     assert_response :too_many_requests
-    assert_empty FamilyRequest.all
+    post "/channels/request", params: { family_request: { family_name: "Test", contact_email: "test@example.invalid" } }
+    assert_response :too_many_requests
+    assert_empty WaitlistEntry.all
 
     30.times do
       post channels_login_path, params: { username: "missing" }
@@ -103,8 +105,8 @@ class ProductionOriginTest < ActionDispatch::IntegrationTest
 
   test "public requests fail closed if the rate limiter is unavailable" do
     Rails.cache = ActiveSupport::Cache::NullStore.new
-    post channels_request_path, params: { family_request: { family_name: "Test", contact_email: "test@example.invalid" } }
+    post channels_waitlist_path, params: { waitlist_entry: { family_name: "Test", contact_email: "test@example.invalid" } }
     assert_response :service_unavailable
-    assert_empty FamilyRequest.all
+    assert_empty WaitlistEntry.all
   end
 end

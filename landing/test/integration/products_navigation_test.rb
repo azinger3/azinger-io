@@ -1,6 +1,19 @@
 require "test_helper"
 
 class ProductsNavigationTest < ActionDispatch::IntegrationTest
+  test "preview crawlers bypass the browser version check" do
+    old_browser = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/40.0.2214.115 Safari/537.36"
+    [ root_path, products_path ].each do |path|
+      get path, headers: { "HTTP_USER_AGENT" => old_browser }
+      assert_response :not_acceptable
+
+      %w[Facebot Twitterbot facebookexternalhit Applebot slackbot].each do |crawler|
+        get path, headers: { "HTTP_USER_AGENT" => "#{old_browser} #{crawler}/1.0" }
+        assert_response :success
+      end
+    end
+  end
+
   test "home exposes a public share preview to link crawlers" do
     get root_path, params: { ref: "shared" }, headers: { "HTTP_USER_AGENT" => "Applebot/0.1" }
     assert_response :success

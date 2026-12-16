@@ -1,17 +1,21 @@
 <!DOCTYPE html>
+
 <html>
   <head>
     <title><%= content_for(:title) || "Channels" %></title>
+
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="application-name" content="Channels">
     <meta name="mobile-web-app-capable" content="yes">
+
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
     <%= yield :head %>
 
     <%= tag.link rel: "manifest", href: channels_manifest_path %>
+
     <meta name="theme-color" content="#000000">
 
     <link rel="icon" href="/channels/icon.svg" type="image/svg+xml">

@@ -38,15 +38,15 @@ class FamilyPreviewTest < ActionDispatch::IntegrationTest
   end
 
   test "developer invites a family to register and protect parent mode with a PIN" do
-    post channels_request_path, params: { family_request: { family_name: "Example family", contact_email: "family@example.invalid" } }
-    request_record = FamilyRequest.last
+    post channels_waitlist_path, params: { waitlist_entry: { family_name: "Example family", contact_email: "family@example.invalid" } }
+    waitlist_entry = WaitlistEntry.last
     post channels_developer_login_path, params: { username: "test-developer", password: "wrong" }
     assert_redirected_to channels_developer_login_path
     post channels_developer_login_path, params: { username: "test-developer", password: "test-only-password-123" }
     assert_redirected_to channels_developer_path
-    post channels_developer_invite_path(request_record)
+    post channels_developer_invite_path(waitlist_entry)
     code = response.body.match(/<strong>([0-9]{4})<\/strong>/)[1]
-    family = request_record.reload.invited_user
+    family = waitlist_entry.reload.invited_user
     delete channels_developer_logout_path
 
     get channels_register_path
@@ -87,7 +87,7 @@ class FamilyPreviewTest < ActionDispatch::IntegrationTest
     assert_redirected_to channels_profiles_path
 
     post channels_developer_login_path, params: { username: "test-developer", password: "test-only-password-123" }
-    post channels_developer_invite_path(request_record)
+    post channels_developer_invite_path(waitlist_entry)
     assert_redirected_to channels_developer_path
     follow_redirect!
     assert_match(/already registered/, response.body)

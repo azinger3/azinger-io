@@ -1,18 +1,27 @@
 <% content_for :title, "Developer sign in — Channels" %>
+
 <main class="page narrow auth-page">
   <h1>Developer access<span class="accent">.</span></h1>
+
   <p class="subheading">Separate from family sign-in.</p>
-  <% if alert %><p class="alert" role="alert"><%= alert %></p><% end %>
+
+  <% if alert %>
+    <p class="alert" role="alert"><%= alert %></p>
+  <% end %>
+
   <%= form_with url: channels_developer_login_path, class: "auth-form" do %>
     <div class="auth-field floating-field">
       <%= label_tag :username, "Developer username" %>
       <%= text_field_tag :username, nil, required: true, autocomplete: "username", placeholder: "Developer username" %>
     </div>
+
     <div class="auth-field floating-field">
       <%= label_tag :password, "Developer password" %>
       <%= password_field_tag :password, nil, required: true, autocomplete: "current-password", placeholder: "Developer password" %>
     </div>
+
     <%= submit_tag "Sign in", class: "primary-button" %>
   <% end %>
+
   <p><%= link_to "Back to sign in", channels_login_path, class: "text-link" %></p>
 </main>

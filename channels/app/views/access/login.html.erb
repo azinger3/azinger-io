@@ -1,20 +1,34 @@
 <% content_for :title, "Sign in — Channels" %>
+
 <main class="page narrow auth-page sign-in-page">
   <div class="sign-in-content">
-    <div class="welcome-brand"><%= image_tag "/channels/channels-assets/mark.svg", alt: "", width: 96, height: 96 %><span>channels<span class="brand-dot">.</span></span></div>
+    <div class="welcome-brand">
+      <%= image_tag "/channels/channels-assets/mark.svg", alt: "", width: 96, height: 96 %><span>channels<span class="brand-dot">.</span></span>
+    </div>
+
     <p class="eyebrow"><%= environment_label %></p>
+
     <h1>Welcome back. Sign in with your family username.</h1>
-    <% if notice %><p class="notice" role="status"><%= notice %></p><% end %>
-    <% if alert %><p class="alert" role="alert"><%= alert %></p><% end %>
+
+    <% if notice %>
+      <p class="notice" role="status"><%= notice %></p>
+    <% end %>
+
+    <% if alert %>
+      <p class="alert" role="alert"><%= alert %></p>
+    <% end %>
+
     <%= form_with url: channels_login_path, class: "auth-form", data: { turbo: false } do %>
       <div class="auth-field floating-field">
         <%= label_tag :username, "Username" %>
         <%= text_field_tag :username, nil, maxlength: 30, required: true, autocomplete: "username", placeholder: "Your username" %>
       </div>
+
       <%= submit_tag "Sign in", class: "primary-button" %>
     <% end %>
+
     <p><%= link_to "Install the app", channels_path(anchor: "install"), class: "text-link" %></p>
-    <p><%= link_to "Join waitlist", channels_request_path, class: "text-link" %></p>
+    <p><%= link_to "Join waitlist", channels_waitlist_path, class: "text-link" %></p>
     <p><%= link_to "Accept invite", channels_register_path, class: "text-link" %></p>
     <p><%= link_to "Developer access", channels_developer_login_path, class: "text-link" %></p>
   </div>

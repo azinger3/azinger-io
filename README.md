@@ -1,6 +1,19 @@
 # azinger-io
 Personal Monorepo
 
+## Formatting
+
+Open `azinger-io.code-workspace` in VS Code so Ruby LSP can use each app's
+Gemfile. The workspace recommends Ruby LSP, Herb LSP, and Prettier as its
+default formatters. Use **Format Document** to format a file. Ruby uses each
+app's RuboCop Omakase configuration; Herb and Prettier target 100-column lines.
+Omakase does not automatically wrap every long Ruby line. Keep the formatter
+settings in the workspace file and `.vscode/settings.json` in sync.
+
+Herb's ERB formatter is experimental and may change template output. Review
+template diffs before saving or publishing; automatic Herb lint fixes on save
+are disabled.
+
 # New Apps
 `rails new {app_name} --skip-git`
 
@@ -42,7 +55,7 @@ The landing app is served from this machine and exposed at https://example.com t
 6. Start the production container (see [landing/README.md](landing/README.md)
    for setup, rebuilds, and shutdown):
    ```sh
-   ./landing-prod-start.sh
+   ./landing_prod_start.sh
    ```
 7. Run the tunnel:
    ```sh

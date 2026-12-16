@@ -3,6 +3,18 @@ require "test_helper"
 class ChannelsAssetsTest < ActionDispatch::IntegrationTest
   setup { host! "localhost" }
 
+  test "preview crawlers bypass the browser version check" do
+    old_browser = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/40.0.2214.115 Safari/537.36"
+    get channels_path, headers: { "HTTP_USER_AGENT" => old_browser }
+    assert_response :not_acceptable
+
+    %w[Facebot Twitterbot facebookexternalhit Applebot slackbot].each do |crawler|
+      get channels_path, headers: { "HTTP_USER_AGENT" => "#{old_browser} #{crawler}/1.0" }
+      assert_response :success
+      assert_select 'meta[property="og:title"][content="Channels"]'
+    end
+  end
+
   test "landing exposes a public share preview to link crawlers" do
     get channels_path, params: { ref: "shared" }, headers: { "HTTP_USER_AGENT" => "Applebot/0.1" }
     assert_response :success
@@ -32,7 +44,7 @@ class ChannelsAssetsTest < ActionDispatch::IntegrationTest
     assert_select ".sign-in-content > p > a.text-link" do |links|
       assert_equal [
         [ "Install the app", "#{channels_path}#install" ],
-        [ "Join waitlist", channels_request_path ],
+        [ "Join waitlist", channels_waitlist_path ],
         [ "Accept invite", channels_register_path ],
         [ "Developer access", channels_developer_login_path ]
       ], links.map { |link| [ link.text, link["href"] ] }
@@ -62,7 +74,7 @@ class ChannelsAssetsTest < ActionDispatch::IntegrationTest
     assert_select '#install h3', text: "iPhone · Safari"
     assert_select '#install h3', text: "Desktop · Chrome"
     assert_select 'a[href=?]:not(.primary-button)', channels_login_path, text: "Sign in"
-    assert_select 'a[href=?]', channels_request_path, text: "Join waitlist"
+    assert_select 'a[href=?]', channels_waitlist_path, text: "Join waitlist"
   end
 
   test "iPhone home screen icon is an opaque 180-pixel PNG" do

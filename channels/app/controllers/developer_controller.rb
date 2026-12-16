@@ -34,22 +34,21 @@ class DeveloperController < ApplicationController
   end
 
   def index
-    @requests = FamilyRequest.order(created_at: :desc)
+    @waitlist_entries = WaitlistEntry.order(created_at: :desc)
     @families = User.where(admin: true).order(:display_name)
   end
 
   def invite
-    request_record = FamilyRequest.find(params[:id])
+    @waitlist_entry = WaitlistEntry.find(params[:id])
     token = nil
-    FamilyRequest.transaction do
-      request_record.lock!
-      user = request_record.invited_user
+    WaitlistEntry.transaction do
+      @waitlist_entry.lock!
+      user = @waitlist_entry.invited_user
       raise AlreadyRegistered if user&.family_registered?
-      user ||= User.create!(email: "pending-#{SecureRandom.hex(16)}@example.invalid", display_name: request_record.family_name, admin: true)
+      user ||= User.create!(email: "pending-#{SecureRandom.hex(16)}@example.invalid", display_name: @waitlist_entry.family_name, admin: true)
       InviteCode.available.where(invited_user: user).update_all(revoked_at: Time.current)
       token, @registration_code = InviteCode.issue_with_code!(user: user, created_by: nil)
-      request_record.update!(status: "invited", invited_user: user)
-      @family_request = request_record
+      @waitlist_entry.update!(status: "invited", invited_user: user)
     end
     @invite_link = "#{request.base_url}#{channels_register_path}##{token}"
   rescue AlreadyRegistered

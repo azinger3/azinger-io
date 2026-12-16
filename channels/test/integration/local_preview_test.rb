@@ -364,6 +364,9 @@ class LocalPreviewTest < ActionDispatch::IntegrationTest
       width, height = header.byteslice(16, 8).unpack("NN")
       assert_equal "#{width}x#{height}", icon.fetch("sizes")
     end
+    get "/channels/manifest.json"
+    assert_response :success
+    assert_equal "/channels/login", response.parsed_body.fetch("start_url")
     get channels_service_worker_path
     assert_response :success
     assert_equal "/channels", response.headers["Service-Worker-Allowed"]

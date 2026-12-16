@@ -1,0 +1,32 @@
+{
+  "folders": [
+    { "name": "Repository", "path": "." },
+    { "name": "Channels", "path": "channels" },
+    { "name": "Home", "path": "home" },
+    { "name": "Landing", "path": "landing" }
+  ],
+  "settings": {
+    "languageServerHerb.formatter.enabled": true,
+    "languageServerHerb.formatter.maxLineLength": 100,
+    "languageServerHerb.linter.fixOnSave": false,
+    "prettier.printWidth": 100,
+    "[ruby]": {
+      "editor.defaultFormatter": "Shopify.ruby-lsp"
+    },
+    "[erb]": {
+      "editor.defaultFormatter": "marcoroth.herb-lsp"
+    },
+    "[html]": {
+      "editor.defaultFormatter": "esbenp.prettier-vscode"
+    },
+    "[css]": {
+      "editor.defaultFormatter": "esbenp.prettier-vscode"
+    },
+    "[javascript]": {
+      "editor.defaultFormatter": "esbenp.prettier-vscode"
+    },
+    "[json]": {
+      "editor.defaultFormatter": "esbenp.prettier-vscode"
+    }
+  }
+}

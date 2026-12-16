@@ -20,11 +20,11 @@ class GuidedFamilyTest < ActionDispatch::IntegrationTest
   test "waitlist to family setup and developer support stays isolated" do
     get channels_path
     assert_response :success
-    assert_select "a[href=?]", channels_request_path
-    post channels_request_path, params: { family_request: { family_name: "Example family", contact_email: "parent@example.invalid" } }
+    assert_select "a[href=?]", channels_waitlist_path
+    post channels_waitlist_path, params: { waitlist_entry: { family_name: "Example family", contact_email: "parent@example.invalid" } }
     assert_redirected_to channels_login_path
-    request_record = FamilyRequest.last
-    assert_equal "pending", request_record.status
+    waitlist_entry = WaitlistEntry.last
+    assert_equal "pending", waitlist_entry.status
 
     get channels_developer_path
     assert_redirected_to channels_developer_login_path
@@ -32,12 +32,15 @@ class GuidedFamilyTest < ActionDispatch::IntegrationTest
     assert_redirected_to channels_developer_login_path
     post channels_developer_login_path, params: { username: "test-developer", password: "test-only-password" }
     assert_redirected_to channels_developer_path
-    post channels_developer_invite_path(request_record)
+    get channels_developer_path
+    assert_select "h2", "Waitlist"
+    assert_select ".history-row", /Example family/
+    post channels_developer_invite_path(waitlist_entry)
     assert_response :success
     assert_select 'meta[name="referrer"][content="same-origin"]'
     code = response.body.match(/<strong>([0-9]{4})<\/strong>/)[1]
-    family = request_record.reload.invited_user
-    assert_equal "invited", request_record.status
+    family = waitlist_entry.reload.invited_user
+    assert_equal "invited", waitlist_entry.status
     assert_nil family.username
     delete channels_developer_logout_path
 
@@ -88,6 +91,22 @@ class GuidedFamilyTest < ActionDispatch::IntegrationTest
     assert_equal 1, SupportAccess.where(user: family, action: "read_only_view").count
     get channels_settings_path
     assert_redirected_to channels_login_path
+  end
+
+  test "old waitlist links and submitted forms continue to work" do
+    get "/channels/request"
+    assert_response :success
+    assert_select "form[action=?]", channels_waitlist_path
+
+    post "/channels/request", params: { family_request: { family_name: "Existing form", contact_email: "old@example.invalid" } }
+    assert_redirected_to channels_login_path
+    entry = WaitlistEntry.find_by!(family_name: "Existing form")
+    assert_equal "old@example.invalid", entry.contact_email
+
+    post channels_developer_login_path, params: { username: "test-developer", password: "test-only-password" }
+    post "/channels/developer/requests/#{entry.id}/invite"
+    assert_response :success
+    assert_equal "invited", entry.reload.status
   end
 
   test "parent PIN lockout does not allow resetting an existing PIN" do
@@ -167,12 +186,12 @@ class GuidedFamilyTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "family request validation and developer credentials fail closed" do
-    post channels_request_path, params: { family_request: { family_name: "", contact_email: "bad" } }
+  test "waitlist validation and developer credentials fail closed" do
+    post channels_waitlist_path, params: { waitlist_entry: { family_name: "", contact_email: "bad" } }
     assert_response :unprocessable_entity
-    assert_equal 0, FamilyRequest.count
-    assert_select '.floating-field label[for="family_request_contact_email"]', text: "Parent email"
-    assert_select '.floating-field input#family_request_contact_email[placeholder="Parent email"][value="bad"]'
+    assert_equal 0, WaitlistEntry.count
+    assert_select '.floating-field label[for="waitlist_entry_contact_email"]', text: "Parent email"
+    assert_select '.floating-field input#waitlist_entry_contact_email[placeholder="Parent email"][value="bad"]'
     previous_path = Rails.configuration.x.keyvault_path
     ENV.delete("RJVCA_USER")
     ENV.delete("RJVCA_PASS")

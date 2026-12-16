@@ -1,4 +1,5 @@
 <% content_for :title, "Products | azinger.io" %>
+
 <main class="portfolio">
   <div class="portfolio-inner">
     <nav class="portfolio-nav" aria-label="Breadcrumb">
@@ -21,6 +22,7 @@
           <span class="product-status">Explore</span>
         <% end %>
       </li>
+
       <li>
         <%= link_to dcs_path, class: "product-tile product-tile-link" do %>
           <span class="product-emoji" aria-hidden="true">🚗</span>
@@ -28,6 +30,7 @@
           <span class="product-status">Explore</span>
         <% end %>
       </li>
+
       <% [
         [ "🚢", "Shipping & logistics" ],
         [ "🏥", "Health insurance" ],
@@ -46,6 +49,7 @@
         </li>
       <% end %>
     </ul>
+
     <p class="portfolio-note">More stories to come.</p>
   </div>
 </main>

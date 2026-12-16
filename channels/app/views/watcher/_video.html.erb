@@ -1,22 +1,34 @@
-<button type="button" class="video-card <%= video.is_short? ? "short-card" : "episode-card" %>"
-        data-action="click->player#open"
-        data-player-id-param="<%= video.video_platform_video_id %>"
-        data-player-title-param="<%= video.title %>"
-        data-player-format-param="<%= video.is_short? ? "short" : "episode" %>">
+<button
+  type="button"
+  class="video-card <%= video.is_short? ? "short-card" : "episode-card" %>"
+  data-action="click->player#open"
+  data-player-id-param="<%= video.video_platform_video_id %>"
+  data-player-title-param="<%= video.title %>"
+  data-player-format-param="<%= video.is_short? ? "short" : "episode" %>"
+>
   <span class="thumbnail color-<%= video.channel.id % 5 %>">
     <% if (thumbnail_url = video_thumbnail_url(video)) %>
       <%= image_tag thumbnail_url, alt: "", loading: "lazy", referrerpolicy: "no-referrer" %>
     <% else %>
       <span class="thumbnail-art"><%= video.channel.title.first %></span>
     <% end %>
-    <span class="play-icon"><svg class="ui-icon" aria-hidden="true"><use href="/channels/channels-assets/ui-icons.svg#play"></use></svg></span>
+
+    <span class="play-icon">
+      <svg class="ui-icon" aria-hidden="true">
+        <use href="/channels/channels-assets/ui-icons.svg#play"></use>
+      </svg>
+    </span>
+
     <% if video.duration_seconds.present? %>
       <span class="duration"><%= format("%d:%02d", video.duration_seconds / 60, video.duration_seconds % 60) %></span>
     <% end %>
   </span>
+
   <span class="video-title"><%= video.title %></span>
+
   <% if video.published_at %>
     <time class="video-age" datetime="<%= video.published_at.iso8601 %>"><%= time_ago_in_words(video.published_at) %> ago</time>
   <% end %>
+
   <span class="video-channel"><%= video.channel.title %><% if video.video_platform_video_id.blank? %> <span aria-hidden="true">·</span> Sample<% end %></span>
 </button>

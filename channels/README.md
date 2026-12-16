@@ -37,8 +37,14 @@ installation steps for your device: on Android use Chrome's **Install app**
 or **Add to Home screen** menu, on iPhone use Safari's **Share → Add to Home
 Screen**, or on desktop use Chrome's install icon or **Cast, save, and share →
 Install page as app** menu. Open the installed app and
-choose **Request an invitation**. Submit a family name and contact email; the
-developer reviews requests and sends invitation codes manually.
+choose **Join waitlist**. Submit a family name and contact email; the
+developer reviews waitlist entries and sends invitation codes manually. The
+waitlist is at `/channels/waitlist`; the previous `/channels/request` link
+continues to work.
+
+The waitlist rename includes a database migration that preserves existing
+entries and invitations. Back up the database before deploying; rolling back to
+the previous app version also requires rolling back this migration.
 
 Enter the code under **Register with an invitation code** and choose a username.
 Select the parent, set a four-digit PIN, then add child profiles and choose
@@ -71,10 +77,10 @@ The development seed also creates the `testparentuser` family and a
 parent is not already registered, run this once after seeding:
 
 ```sh
-../channels-parent-invite.sh
+../channels_parent_invite.sh
 ```
 
-Alternatively, run `./channels-parent-invite.sh` from the repository root.
+Alternatively, run `./channels_parent_invite.sh` from the repository root.
 For another port, set `CHANNELS_PORT` when running the task. It only works in
 development and refuses to replace a registered parent account. Existing
 parents can sign in with their username; their PINs are retained.
@@ -86,7 +92,7 @@ variables. Supply your own values; no default developer credentials are
 included. In production the developer password must contain at least 15
 characters; use a unique, randomly generated password. Environment variables
 take precedence. Open `/channels/developer/login`
-to sign in separately from a family. The developer console lists requests and
+to sign in separately from a family. The developer console lists waitlist entries and
 provides a one-use code and link to send manually. Issuing another invitation
 revokes the earlier unused invitation. Registered families cannot be
 re-invited through this console.
@@ -193,12 +199,12 @@ checkout. Back up the private credentials separately.
 With Docker Desktop running, use these scripts from the repository root:
 
 ```sh
-./channels-prod-start.sh          # build, start, and wait for health on port 3002
-./channels-prod-stop.sh           # stop without deleting data
-./channels-log-tail.sh            # follow the production Rails log
-./channels-log-tail.sh development
-./channels-log-clear.sh           # truncate the production Rails log
-./channels-preview-start.sh       # development server on port 3003
+./channels_prod_start.sh          # build, start, and wait for health on port 3002
+./channels_prod_stop.sh           # stop without deleting data
+./channels_log_tail.sh            # follow the production Rails log
+./channels_log_tail.sh development
+./channels_log_clear.sh           # truncate the production Rails log
+./channels_preview_start.sh       # development server on port 3003
 ```
 
 The container listens on port 80 and binds host port 3002 to localhost;
