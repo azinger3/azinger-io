@@ -118,9 +118,11 @@ Install the VS Code [SQLite extension](https://marketplace.visualstudio.com/item
 Run **SQLite: Open Database** from the Command Palette, select **Choose database
 from file**, and choose your development database. Open [db/overview.sql](db/overview.sql),
 run **SQLite: Use Database**, and choose the same file again. Select a statement
-and run **SQLite: Run Selected Query**. The file lists tables and shows up to ten
-rows from each, ordered by the first column descending. SQLite uses `LIMIT 10`
-rather than `TOP 10`.
+and run **SQLite: Run Selected Query**. The file lists tables and shows up to 100
+rows from each, ordered by the first column descending. SQLite uses `LIMIT 100`
+rather than `TOP 100`. The Solid Queue, Cache, and Cable queries apply to their
+separate production databases; select the appropriate database before running
+them.
 
 Database rows and query results can contain private information. Keep them out
 of source control and use the development database, not production, for testing.
