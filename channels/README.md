@@ -233,6 +233,10 @@ not automatically copied. Back up the production database and private Rails
 credentials together. Rotating the Rails secret invalidates sessions and the
 parent PIN/invitation digests.
 
+Import progress requests use `/channels/imports/:id` with an
+`Accept: application/json` header, rather than a `.json` path, because the
+documented edge rule blocks paths containing `.json`.
+
 For the soft launch, waitlist submissions are limited to 10 per client and
 100 total per hour; family preview sign-in and registration requests are
 limited to 30 per client and 300 total per 15 minutes. These shared limits can temporarily block legitimate

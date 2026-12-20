@@ -187,7 +187,7 @@ class VideoPlatformIntegrationTest < ActiveSupport::TestCase
     assert_raises(VideoPlatformApiClient::Error) { classifier.short?("a" * 11) }
   end
 
-  test "imports a full 50 video batch through the API client with quota history" do
+  test "imports a full 50 video batch and classifies Shorts concurrently" do
     channel_id = "UC" + "z" * 22
     playlist_id = "UU" + "z" * 22
     ids = 50.times.map { |i| format("v%010d", i) }
@@ -199,18 +199,33 @@ class VideoPlatformIntegrationTest < ActiveSupport::TestCase
         { items: ids.map { |id| { contentDetails: { videoId: id } } } }
       when "/api/v3/videos"
         assert_equal ids.join(","), URI.decode_www_form(uri.query).to_h.fetch("id")
-        { items: ids.map { |id| {
+        { items: ids.each_with_index.map { |id, index| {
           id: id, snippet: { channelId: channel_id, title: id, publishedAt: "2026-01-01T00:00:00Z" },
-          contentDetails: { duration: "PT181S" }, status: { embeddable: true }
+          contentDetails: { duration: index.even? ? "PT30S" : "PT181S" }, status: { embeddable: true }
         } } }
       else
         raise "Unexpected endpoint"
       end
       { status: 200, body: JSON.generate(data) }
     }
+    mutex = Mutex.new
+    active_checks = 0
+    maximum_active_checks = 0
+    classifier = Object.new
+    classifier.define_singleton_method(:short?) do |_|
+      mutex.synchronize do
+        active_checks += 1
+        maximum_active_checks = [ maximum_active_checks, active_checks ].max
+      end
+      sleep 0.02
+      mutex.synchronize { active_checks -= 1 }
+      false
+    end
     client = VideoPlatformApiClient.new(user: @user, api_key: "fake-key", transport: transport)
-    channel = VideoPlatformChannelSync.new(user: @user, client: client).by_handle("@example")
+    channel = VideoPlatformChannelSync.new(user: @user, client: client, classifier: classifier).by_handle("@example")
     assert_equal 50, channel.videos.where(embeddable: true, is_short: false).count
+    assert_operator maximum_active_checks, :>, 1
+    assert_operator maximum_active_checks, :<=, VideoPlatformChannelSync::SHORTS_CLASSIFICATION_CONCURRENCY
     assert_equal 3, VideoPlatformQuotaDay.find_by!(day: VideoPlatformQuotaDay.today).units
     assert_equal 3, ApiRequestLog.count
   end

@@ -1,6 +1,8 @@
 require "time"
 
 class VideoPlatformChannelSync
+  SHORTS_CLASSIFICATION_CONCURRENCY = 5
+
   attr_reader :skipped_video_count
 
   def initialize(user:, client: VideoPlatformApiClient.new(user: user), classifier: VideoPlatformShortsClassifier.new)
@@ -65,6 +67,7 @@ class VideoPlatformChannelSync
 
     items = ids.empty? ? [] : array!(@client.call("videos.list", { part: "snippet,contentDetails,status", id: ids.join(",") }).fetch("items"))
     videos = items.filter_map { |video| video_attributes(video, channel_id, ids) }
+    classify_shorts(videos)
 
     Channel.transaction do
       channel = Channel.find_or_initialize_by(video_platform_channel_id: channel_id)
@@ -110,11 +113,31 @@ class VideoPlatformChannelSync
       video_platform_video_id: id, title: snippet.fetch("title"),
       thumbnail_url: snippet.dig("thumbnails", "high", "url") || snippet.dig("thumbnails", "default", "url"),
       published_at: Time.iso8601(snippet.fetch("publishedAt")), duration_seconds: duration,
-      embeddable: embeddable,
-      is_short: embeddable && duration <= 180 && @classifier.short?(id)
+      embeddable: embeddable, is_short: false
     }
   rescue ArgumentError
     raise VideoPlatformApiClient::Error, "The video platform returned invalid video metadata."
+  end
+
+  def classify_shorts(videos)
+    candidates = videos.select { |video| video.fetch(:embeddable) && video.fetch(:duration_seconds) <= 180 }
+    candidates.each_slice(SHORTS_CLASSIFICATION_CONCURRENCY) do |batch|
+      threads = batch.map do |video|
+        Thread.new do
+          begin
+            @classifier.short?(video.fetch(:video_platform_video_id))
+          rescue StandardError => error
+            error
+          end
+        end
+      end
+      threads.each(&:join)
+      results = threads.map(&:value)
+      error = results.find { |result| result.is_a?(StandardError) }
+      raise error if error
+
+      batch.zip(results).each { |video, is_short| video[:is_short] = is_short }
+    end
   end
 
   def parse_duration(value)

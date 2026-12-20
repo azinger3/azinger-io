@@ -11,24 +11,23 @@
 <%= render "header" %>
 
 <main class="page narrow auth-page"
-      <% if @import.active? %>data-controller="channel-import" data-channel-import-url-value="<%= channels_import_status_path(@import, format: :json) %>"<% end %>>
+      <% if @import.active? %>data-controller="channel-import" data-channel-import-url-value="<%= channels_import_status_path(@import) %>"<% end %>>
   <h1>Channel import<span class="accent">.</span></h1>
 
   <% if @import.active? || @import.status == "succeeded" %>
     <div
       class="import-progress <%= @import.active? ? "is-active" : "is-succeeded" %>"
       style="--import-elapsed: -<%= [Time.current - @import.created_at, 0].max.round(2) %>s"
-      data-channel-import-target="panel"
     >
       <div class="import-progress-icon" aria-hidden="true">✓</div>
 
-      <p class="import-progress-message" role="status" data-channel-import-target="message">
+      <p class="import-progress-message" role="status">
         <%= @import.active? ? "Importing your channel and checking videos. This can take a few minutes." : @import.result_message %>
       </p>
 
-      <div data-channel-import-target="visual" aria-hidden="true">
+      <div aria-hidden="true">
         <div class="import-progress-track">
-          <div class="import-progress-fill" data-channel-import-target="fill"></div>
+          <div class="import-progress-fill"></div>
         </div>
 
         <ol class="import-progress-steps">
