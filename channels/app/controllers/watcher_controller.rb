@@ -157,12 +157,14 @@ class WatcherController < ApplicationController
   def enqueue_import(kind, target, fallback)
     existing = @user.channel_imports.find_by(kind: kind, target: target, status: %w[queued running])
     existing&.refresh_queue_status!
+
     begin
       import = @user.channel_imports.create!(kind: kind, target: target)
     rescue ActiveRecord::RecordNotUnique
       import = @user.channel_imports.where(kind: kind, target: target).order(id: :desc).first!
       return redirect_to channels_import_status_path(import), status: :see_other
     end
+
     begin
       job = ChannelImportJob.new(import.id)
       import.update!(job_id: job.job_id)
@@ -172,6 +174,7 @@ class WatcherController < ApplicationController
       import.update!(status: "failed", result_message: "Could not start the import. Please try again.")
       return redirect_to fallback, alert: import.result_message, status: :see_other
     end
+    
     redirect_to channels_import_status_path(import), status: :see_other
   rescue ActiveRecord::RecordInvalid
     redirect_to fallback, alert: "Enter a channel to import.", status: :see_other
